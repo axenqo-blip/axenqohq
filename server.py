@@ -26,7 +26,7 @@ def startup_checks():
 
 
 def make_server(port=None):
-    return ThreadingHTTPServer(("127.0.0.1", config.PORT if port is None else port), Handler)
+    return ThreadingHTTPServer((config.HOST, config.PORT if port is None else port), Handler)
 
 
 if __name__ == "__main__":

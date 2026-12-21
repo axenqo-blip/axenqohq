@@ -22,6 +22,23 @@ _CSP_BASE = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src '
 def csp() -> str:
     # Mainnet reads are relayed by the server, so the page may talk to its own origin only. Devnet keeps its public endpoint.
     return _CSP_BASE.format(extra="" if config.MAINNET else " https://api.devnet.solana.com")
+def client_ip(headers, peer: str) -> str:
+    """The address used for rate limits. Only a trusted proxy's X-Real-IP is believed, and only when the deployment says so."""
+    if config.TRUST_PROXY:
+        real = (headers.get("X-Real-IP") or "").strip()
+        if re.fullmatch(r"[0-9a-fA-F:.]{3,45}", real):
+            return real
+    return peer
+
+
+def request_host(headers) -> str:
+    if config.TRUST_PROXY:
+        fwd = (headers.get("X-Forwarded-Host") or "").strip().lower()
+        if fwd and "," not in fwd:
+            return fwd
+    return headers.get("Host")
+
+
 ALIASES = {"/devnet.js": "js/devnet.js", "/favicon.ico": "assets/favicon.svg"}
 ROUTES = []
 
@@ -359,13 +376,15 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, method):
         url = urlparse(self.path)
         path = url.path
-        ip = self.client_address[0]
+        if method == "GET" and path == "/health":
+            return self.send_json(200, {"ok": True})   # liveness probe for the host; touches nothing
+        ip = client_ip(self.headers, self.client_address[0])
         if method == "GET" and not path.startswith("/api/"):
             return self.static(path)
         if not path.startswith("/api/"):
             return self.send_json(404, {"error": "Not found."})
         if method != "GET":
-            if self.headers.get("Origin") != config.origin() or self.headers.get("Host") != urlparse(config.origin()).netloc:
+            if self.headers.get("Origin") != config.origin() or request_host(self.headers) != urlparse(config.origin()).netloc:
                 return self.send_json(403, {"error": "This request was blocked because it did not come from AXENQO."})
         if not LIMITER.allow(("ip", ip, method == "GET"), 600 if method == "GET" else 180, 60):
             return self.send_json(429, {"error": "Too many requests. Wait a minute and try again."})

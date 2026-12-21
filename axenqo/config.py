@@ -27,7 +27,12 @@ def load_env_file(path: Path) -> None:
 
 
 load_env_file(ROOT / ".env")
-PORT = int(os.getenv("AXENQO_PORT", "8741"))
+PORT = int(os.getenv("AXENQO_PORT") or os.getenv("PORT") or "8741")   # hosting platforms hand the port over as PORT
+# Listen address. Loopback by default: a machine on the internet must opt in (the container image sets 0.0.0.0).
+HOST = os.getenv("AXENQO_HOST", "127.0.0.1").strip() or "127.0.0.1"
+# Behind a hosting proxy the peer address is the proxy. With this flag the real client address comes from X-Real-IP and the
+# original host from X-Forwarded-Host. Only enable it where every request really passes through a trusted proxy.
+TRUST_PROXY = os.getenv("AXENQO_TRUST_PROXY", "").strip() == "1"
 
 # Mutable so tests can redirect the data directory to an isolated location.
 DATA_DIR = Path(os.getenv("AXENQO_DATA_DIR", str(ROOT)))
@@ -133,6 +138,8 @@ def mainnet_problems() -> list:
     if local_test():
         # Owner-only rehearsal on this machine: the server listens on 127.0.0.1 only, so the one allowed origin is the loopback
         # address itself. A public or shared origin still has to be https.
+        if HOST not in ("127.0.0.1", "localhost", "::1"):
+            out.append("AXENQO_MAINNET_LOCAL_TEST requires the loopback listen address; a server open to the network must use its https origin.")
         if os.getenv("AXENQO_ORIGIN", "").strip():
             out.append("AXENQO_MAINNET_LOCAL_TEST runs on http://127.0.0.1 only; unset AXENQO_ORIGIN (a public origin must be https and must not use local test mode).")
     elif not os.getenv("AXENQO_ORIGIN", "").startswith("https://"):

@@ -574,6 +574,39 @@ class NetworkSafety(unittest.TestCase):
             self.assertTrue(self.probe(cfg)["problems"], f"local test must keep the {gate} gate")
         self.assertEqual(self.probe(dict(AXENQO_NETWORK="devnet", AXENQO_MAINNET_LOCAL_TEST="1"))["problems"], [])
 
+    def test_hosting_settings_default_to_loopback_and_never_combine_with_local_test(self):
+        r = self.probe({}, "from axenqo import config; import json; print(json.dumps(dict(host=config.HOST, port=config.PORT, proxy=config.TRUST_PROXY)))")
+        self.assertEqual((r["host"], r["port"], r["proxy"]), ("127.0.0.1", 8741, False))
+        r = self.probe(dict(PORT="9123", AXENQO_HOST="0.0.0.0", AXENQO_TRUST_PROXY="1"), "from axenqo import config; import json; print(json.dumps(dict(host=config.HOST, port=config.PORT, proxy=config.TRUST_PROXY)))")
+        self.assertEqual((r["host"], r["port"], r["proxy"]), ("0.0.0.0", 9123, True))
+        local = {k: v for k, v in self.FULL.items() if k != "AXENQO_ORIGIN"}
+        self.assertTrue(self.probe(dict(local, AXENQO_MAINNET_LOCAL_TEST="1", AXENQO_HOST="0.0.0.0"))["problems"], "local test must stay on loopback")
+        self.assertEqual(self.probe(dict(self.FULL, AXENQO_HOST="0.0.0.0"))["problems"], [], "a hosted server with an https origin is allowed")
+
+    def test_proxy_headers_are_believed_only_when_enabled(self):
+        from axenqo import api
+        h = {"X-Real-IP": "203.0.113.9", "X-Forwarded-Host": "axenqo.example", "Host": "internal:8080"}
+        get = type("H", (), {"get": staticmethod(lambda k, d=None: h.get(k, d))})
+        old = config.TRUST_PROXY
+        try:
+            config.TRUST_PROXY = False
+            self.assertEqual((api.client_ip(get, "10.0.0.1"), api.request_host(get)), ("10.0.0.1", "internal:8080"))
+            config.TRUST_PROXY = True
+            self.assertEqual((api.client_ip(get, "10.0.0.1"), api.request_host(get)), ("203.0.113.9", "axenqo.example"))
+            h["X-Real-IP"] = "not an ip; drop table"
+            self.assertEqual(api.client_ip(get, "10.0.0.1"), "10.0.0.1")
+            h["X-Forwarded-Host"] = "a.example, b.example"
+            self.assertEqual(api.request_host(get), "internal:8080")
+        finally:
+            config.TRUST_PROXY = old
+
+    def test_health_probe_is_open_and_touches_nothing(self):
+        e = Env()
+        try:
+            self.assertEqual(e.get("", "/health"), (200, {"ok": True}))
+        finally:
+            e.close()
+
     def test_unknown_network_name_is_refused(self):
         import subprocess
         base = {k: v for k, v in os.environ.items() if not k.startswith("AXENQO_")}
