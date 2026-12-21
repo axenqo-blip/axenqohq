@@ -37,7 +37,7 @@ The deployed bytes can be checked by anyone: read the program account from any m
 
 ## Quick start (local)
 
-Requirements: Python 3.12+ and Node.js 22+ (only for syntax checks).
+Requirements: Python 3.12+ and Node.js 18+ (Node verifies wallet signatures at sign-in, and runs the front-end syntax checks).
 
     python server.py            # http://127.0.0.1:8741
 

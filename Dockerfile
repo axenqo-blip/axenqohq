@@ -1,5 +1,11 @@
-# AXENQO server image. Standard library only: no packages to install.
+# AXENQO server image. Python standard library only. Node.js is needed for wallet signature checks (accounts.py).
 FROM python:3.12-slim
+
+# Node.js from the distribution repository (no third-party source). The build fails if it is missing.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/* \
+    && node --version
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
