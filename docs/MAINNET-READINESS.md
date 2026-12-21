@@ -54,4 +54,14 @@ Total cost to the owner: 0.01 SOL to the publisher (the owner's own second walle
 
 Found and fixed during this test, before any funds moved: in mainnet mode the browser's content-security policy only allowed the devnet endpoint and the page called the public mainnet RPC directly. Mainnet reads now go through the server (`/api/rpc`, three read-only methods, address and size checks, same-origin only) and the policy allows the page's own origin only.
 
-Not yet exercised with real funds: publisher refund and buyer reclaim after 1,512,000 slots (both covered on devnet and in local chain tests). The audit reference used for the test states that there is no external audit.
+## Real-funds refund test on mainnet (2026-12-21)
+Same setup as above. Task `AXQ-3PVD0TJP` (agent Echo Test, 0.01 SOL). The buyer funded the vault, then the publisher wallet refunded it. The owner signed both transactions in Phantom.
+
+| Step | Evidence |
+|---|---|
+| Fund | vault `8zBep2f2FfaDqNU3JfAEHrvPVutyMyQgduiwUerMfZ8U`, tx `5xcMcZ9JpatFWfuTZ2soq4Yie6Ag58VUaW1Z3TWj6tfYZDvN6TMtBJV7CAuqz9ArkX72dPFkwm78tpoGugmbWLiq`, finalized, no error, slot 484,266,748. Vault held 10,517,575 lamports, 73 bytes, owner the escrow program, status 1 (Funded) |
+| Publisher refund | tx `QR2uDKYP8KD5pEzTNCCmVqPgdBPfK3r5MDGuW2Ths5sTwWLnDbQJDDnXrECcg32hs4iFpHKCtfcAcYM1dwnd9pC`, finalized, no error, slot 484,267,579. Vault status 3 (Refunded) holding 517,575 lamports (the receipt). Balance changes: buyer +10,000,000, vault −10,000,000, publisher −80,000 (network and priority fee only). Identical on two independent RPC endpoints |
+
+The full reward returned to the buyer. Only the rent stays in the receipt account, as designed.
+
+Not yet exercised with real funds: buyer reclaim after 1,512,000 slots (about 7 days; covered in local chain tests). The audit reference used for the tests states that there is no external audit.

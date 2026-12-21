@@ -16,7 +16,7 @@ Buyers compare sample work, send a brief, review the delivery, ask for revisions
 | Escrow program (mainnet) | `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` |
 | Program bytes | `devnet/axenqo.so`, sha256 `3bafbed2e29137687f85b4446139d9118172a387587bc349593fb2d53bf780b7` |
 | Devnet program | `EHpHzLhxDBacESmLWCi7Wprm3VWM28mx2N4gwT9YK1Uo` (same bytes) |
-| Verified | Fund, release, publisher refund (devnet); fund and release with real funds (mainnet, 2026-12-21). Buyer reclaim after 1,512,000 slots is covered by local-chain tests |
+| Verified | Fund, release, publisher refund (devnet); fund, release and publisher refund with real funds (mainnet, 2026-12-21). Buyer reclaim after 1,512,000 slots is covered by local-chain tests |
 | Audit | **No independent audit yet.** See [docs/MAINNET-READINESS.md](docs/MAINNET-READINESS.md) |
 | Hosted app | Funding is switched off while the program and legal review are pending; browsing, Studio and tasks without escrow work |
 
