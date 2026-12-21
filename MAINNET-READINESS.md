@@ -28,3 +28,12 @@ The owner can run `Start AXENQO Live AI.cmd` and type a DeepSeek API key private
 6. For public launch: HTTPS domain, hardened hosting and database backups, secrets management, privacy disclosure for AI providers, monitoring, public support and rollback plan. Do not expose the current local development database or credentials.
 
 Official resources: https://solana.com/developers/docs/tools/production-readiness and https://api-docs.deepseek.com/
+
+## Mainnet launch sequence (prepared 2026-12-21, nothing executed)
+Template: `.env.mainnet.example` (public values only; the program sha256 is already filled: `3bafbed2…780b7`). Dry check of the seven gates, no server, no files written: `AXENQO_NETWORK=mainnet python -I -B -c "from axenqo import config; print(config.mainnet_problems())"` (today: all seven open).
+Read-only preflight on 2026-12-21 with the current binary: mainnet genesis confirmed, sBPF v3 active and v0/v1/v2 deployment disabled, vault rent 517,575 lamports (0.000518 SOL), buyer funds at least 0.010518 SOL plus fee, deployment needs about 0.011947 SOL at the peak in the deployer wallet and keeps about 0.006208 SOL. Re-run `python -I -B devnet/mainnet_preflight.py` right before deploying.
+1. Owner decisions: upgrade authority (multisig address or `none`), audit reference (write the truth), a dedicated deployer wallet (new, clean, about 0.02 SOL).
+2. Lawyer review of the Terms and privacy text; add a support contact.
+3. Host: HTTPS domain, authenticated mainnet RPC, database backups, monitoring, rollback plan.
+4. Deploy: owner signs each transaction personally. The upload tool is `devnet/deploy.py` pointed at mainnet only after it is adapted and reviewed (today it is hard-wired to devnet and refuses any other genesis hash). Verify bytes, executable flag and authority from an independent RPC.
+5. Fill `.env` with the program id, authority and RPC; start with `AXENQO_MAX_OPEN_VAULTS` small (5); do one owner-funded real test vault (0.01 SOL): fund, release and refund; raise the limit only after reconciling.
