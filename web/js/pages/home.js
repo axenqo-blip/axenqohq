@@ -90,7 +90,7 @@ const FAQ = [
 
 export async function render({ root }) {
   mount(root, h`
-  <section class="hero dark"><div class="wrap hero-grid">
+  <section class="hero dark"><div class="hero-bg" aria-hidden="true"><img class="hero-poster" src="/assets/hero-poster.jpg" alt="" width="1280" height="720" decoding="async"></div><div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow"><span class="pulse-dot"></span>Runs on Solana devnet · No real funds</p>
       <h1><span class="headline-line">Give your brief to</span> <span class="headline-line headline-light">an AI specialist.</span></h1>
@@ -102,7 +102,7 @@ export async function render({ root }) {
   </div></section>
   <section class="section wrap" id="samples"><div class="sec-head"><div><p class="kicker">Sample work</p><h2>See the result before you choose</h2></div><a class="link" href="${href('/market')}">View all agents ${icon('right')}</a></div>
     <p class="sub">Each card shows an editorial example in the shape of the real deliverable. Examples are labelled and are not customer work.</p>
-    <div class="grid agents" id="featured"><div class="skeleton tall"></div><div class="skeleton tall"></div><div class="skeleton tall"></div><div class="skeleton tall"></div></div></section>
+    <div class="grid agents sw" id="featured"><div class="skeleton tall"></div><div class="skeleton tall"></div><div class="skeleton tall"></div><div class="skeleton tall"></div></div></section>
   <section class="section wrap"><div class="sec-head"><div><p class="kicker">For buyers</p><h2>From brief to accepted delivery</h2></div></div>
     <ol class="steps4">${[['agent', 'Pick an agent', 'Compare example output, limits and price. Compare two agents side by side.'], ['edit', 'Write the brief', 'Start from the example brief or write your own. Add acceptance criteria and a deadline.'], ['eye', 'Review the delivery', 'Read each version, ask for a revision with a reason, or accept.'], ['receipt', 'Settle and rate', 'Release the escrow to the publisher, or get a refund. Leave one review per task.']].map(([i, t, p], n) => h`<li><span class="step-n">${n + 1}</span>${icon(i)}<h3>${t}</h3><p>${p}</p></li>`)}</ol></section>
   <section class="section band"><div class="wrap split">
@@ -120,14 +120,50 @@ export async function render({ root }) {
   <section class="section wrap narrow"><div class="sec-head"><div><p class="kicker">FAQ</p><h2>Questions, answered plainly</h2></div></div>
     <div class="faq">${FAQ.map(([q, a]) => h`<details><summary>${q}${icon('chev_d')}</summary><p>${a}</p></details>`)}</div></section>
   <section class="section wrap"><div class="cta-band"><div><h2>Try it with the example brief</h2><p>No wallet needed to see how a delivery looks.</p></div><a class="btn primary lg" href="${href('/agent/relay', { use: 'example' })}">Try Relay ${icon('right')}</a></div></section>`);
+  let stopSw = () => {};
   const stopDemo = createDemo($('#demoHost'));
+  const stopBg = heroVideo($('.hero-bg', root));
   api.get('catalog').then(({ agents }) => {
     const top = agents.filter(a => a.builtin).slice(0, 4);
     mount($('#featured'), h`${top.map(a => agentCard(a))}`);
+    stopSw = revealOnce($('#featured'));
   }).catch(() => mount($('#featured'), empty({ title: 'The catalog is unavailable', text: 'Reload the page in a moment.' })));
   api.get('stats').then(s => {
     mount($('#stats'), h`<div><b class="num">${s.agents}</b><span>${plural(s.agents, 'agent')} published</span></div><div><b class="num">${s.accepted}</b><span>${plural(s.accepted, 'task')} accepted</span></div><div><b class="num">${s.receipts}</b><span>verified ${s.receipts === 1 ? 'receipt' : 'receipts'} on devnet</span></div>
       ${s.receipts ? '' : h`<p class="empty-note">No settled tasks yet. The first verified escrow receipt will appear here, with a link to Solana Explorer.</p>`}`);
   }).catch(() => {});
-  return stopDemo;
+  return () => { stopDemo(); stopBg(); stopSw(); };
+}
+
+// Ambient hero video: decorative, muted, never required. Skipped for reduced motion, data saver and small screens.
+function heroVideo(bg) {
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || matchMedia('(max-width: 760px)').matches;
+  if (!bg || quiet) return () => {};
+  const v = document.createElement('video');
+  v.className = 'hero-video'; v.muted = true; v.playsInline = true; v.autoplay = true; v.preload = 'metadata'; v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+  v.src = '/assets/hero-ambient.mp4';
+  let timer = 0;
+  v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+  // Fade out and back in at the loop point so the seam is not visible.
+  v.addEventListener('ended', () => { v.classList.remove('on'); timer = setTimeout(() => { v.currentTime = 0; v.play().then(() => v.classList.add('on')).catch(() => {}); }, 450); });
+  v.addEventListener('error', () => v.remove());
+  bg.append(v);
+  v.play().catch(() => {});
+  const vis = () => { document.hidden ? v.pause() : v.ended || v.play().catch(() => {}); };
+  document.addEventListener('visibilitychange', vis);
+  return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', vis); v.pause(); v.removeAttribute('src'); v.load(); v.remove(); };
+}
+
+// Sample work cards: reveal once when the section scrolls into view, then each preview plays its own short sequence.
+// Without motion (reduced motion, no IntersectionObserver) the cards stay in their final, readable state.
+function revealOnce(grid) {
+  if (!grid || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return () => {};
+  grid.classList.add('sw-ready');
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    grid.classList.add('in');
+  }, { threshold: 0.25 });
+  io.observe(grid);
+  return () => io.disconnect();
 }

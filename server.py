@@ -14,11 +14,26 @@ def init():
     db.init()
 
 
+def startup_checks():
+    """Refuse to start when the network configuration does not hold. Returns a list of problems."""
+    from axenqo import payments
+    problems = config.mainnet_problems()
+    if problems:
+        return problems
+    found = payments.verify_cluster()
+    # devnet may run offline (RPC unreachable is only a warning), but a wrong network or wrong program is always fatal.
+    return [p for p in found if config.MAINNET or "could not be reached" not in p]
+
+
 def make_server(port=None):
     return ThreadingHTTPServer(("127.0.0.1", config.PORT if port is None else port), Handler)
 
 
 if __name__ == "__main__":
+    problems = startup_checks()
+    if problems:
+        print(f"AXENQO will not start on {config.NETWORK}:", *[f"  - {p}" for p in problems], sep="\n", file=sys.stderr)
+        sys.exit(2)
     init()
     base = config.origin()
     print(base, flush=True)

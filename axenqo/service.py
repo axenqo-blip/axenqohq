@@ -255,7 +255,7 @@ def task_view(c, t, wallet):
         else:
             offers = many(c, "select id,publisher,agent_id,message,status,created from offers where task_id=? and publisher=?", t["id"], wallet)
     terms = json.loads(t["terms_snapshot"] or "{}")
-    program = config.devnet_program()
+    program = config.program()
     vault = payments.vault_address(t["buyer"], t["id"], program) if program and t["escrow"] and t["publisher"] else ""
     return dict(
         id=t["id"], kind=t["kind"], title=t["title"], summary=t["summary"], brief=t["brief"], deliverable=t["deliverable"],
@@ -331,7 +331,7 @@ def create_task(c, wallet, p):
     brief = text(p, "brief", 6000, minimum=10)
     acceptance = text(p, "acceptance", 800, required=False)
     deadline = _deadline(p)
-    fund = bool(p.get("fund")) and bool(config.devnet_program())
+    fund = bool(p.get("fund")) and bool(config.program())
     t, task_id = db.now(), db.new_id()
     if kind == "direct":
         a = one(c, "select * from agents where id=? and status='published'", text(p, "agent", 60))

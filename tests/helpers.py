@@ -37,6 +37,8 @@ class Env:
             os.environ["DEEPSEEK_API_KEY"] = "test-key-not-real"
         self.ai_calls = []
         ai.transport = self._fake_ai
+        from axenqo.util import LIMITER
+        LIMITER.hits.clear()   # every test starts with a fresh rate-limit budget, like a fresh server
         server.init()
         self.httpd = server.make_server(0)
         port = self.httpd.server_port

@@ -11,6 +11,7 @@ SCHEMA_VERSION = 2
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
 SCHEMA = """
+create table if not exists meta(key text primary key, value text not null);
 create table if not exists challenges(token text primary key, address text, expires integer);
 create table if not exists sessions(token text primary key, address text, expires integer);
 create table if not exists agents(
@@ -139,6 +140,7 @@ def init():
             _migrate_v1(conn)
         else:
             script(conn, SCHEMA)
+        lock_network(conn)
         catalog.seed(conn, now())
         # An AI run that was in flight when the process stopped can never finish: surface it as failed, not stuck.
         for row in conn.execute("select id from tasks where ai_running=1").fetchall():
@@ -149,6 +151,23 @@ def init():
             conn.execute("update tasks set status='cancelled',updated=? where id=?", (now(), row["id"]))
             event(conn, row["id"], "system", "system", "task_cancelled", "Closed because the escrow was refunded to the buyer.")
         conn.execute(f"pragma user_version={SCHEMA_VERSION}")
+
+
+def lock_network(conn):
+    """Bind this database to one network (and, on mainnet, one program). A file from another network is refused, never reused."""
+    def stored(key):
+        row = conn.execute("select value from meta where key=?", (key,)).fetchone()
+        return row[0] if row else None
+    def bind(key, value):
+        have = stored(key)
+        if have is None:
+            conn.execute("insert into meta(key,value) values(?,?)", (key, value))
+        elif have != value:
+            raise RuntimeError(f"This database is bound to {key} '{have}', but the server is configured for '{value}'. Refusing to start.")
+    bind("network", config.NETWORK)
+    bind("genesis", config.GENESIS_HASH[config.NETWORK])
+    if config.MAINNET:
+        bind("program", config.program())
 
 
 def _migrate_v1(conn):

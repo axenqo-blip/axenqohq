@@ -29,7 +29,7 @@ def route(method, pattern, auth=True, limit=None):
 
 
 def _program_info():
-    return dict(program=config.devnet_program(), live=ai.available(), network="devnet", price_lamports=config.PRICE_LAMPORTS,
+    return dict(program=config.program(), live=ai.available(), network=config.NETWORK, real_funds=config.MAINNET, funding_paused=config.funding_paused(), price_lamports=config.PRICE_LAMPORTS,
                 refund_slots=config.REFUND_SLOTS)
 
 

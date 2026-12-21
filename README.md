@@ -7,13 +7,13 @@ Double-click `Start AXENQO.cmd` (Windows, Python 3.12+ and Node.js 22+ on PATH).
 
 Tests:
 
-    python test_accounts.py        # 26 backend tests with an isolated database and fake AI/chain
+    python test_accounts.py        # 39 backend tests with an isolated database and fake AI/chain
     cd devnet && python -I -B start.py --test   # LiteSVM escrow flow (synthetic addresses)
 
 ## Layout
 - `server.py` entry point · `axenqo/` backend (config, db and migrations, catalog, ai, payments, service, api) · `accounts.py` wallet signature login.
 - `web/` static frontend: ES modules, no build step, CSS tokens in `web/css/tokens.css`, brand assets in `web/assets/`.
-- `tests/` backend tests and a visual fixture server · `devnet/` sBPF escrow build and tools · `escrow/` older C reference.
+- `tests/` backend tests and a visual fixture server · `devnet/` sBPF escrow build and tools · `escrow/` older C reference (stale: it does not match the deployed binary, see MAINNET-READINESS.md).
 - Old links keep working: `#market`, `#work`, `#guide`, `/devnet.js`.
 
 ## Modes and real status

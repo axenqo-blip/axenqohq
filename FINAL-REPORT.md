@@ -24,6 +24,7 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 | Live AI (DeepSeek) | real runs, two versions with a revision, brief sent to DeepSeek only on live runs |
 
 ## 5. Not confirmed / blocked
+- Mainnet preparation (Stage A) is local only: network isolation, startup gates, caps, pause switch and an adversarial escrow suite, all covered by tests. Mainnet is not enabled and nothing was deployed or funded there. Two escrow findings (funds-lock gap, stale C source) are documented in MAINNET-READINESS.md.
 - **Buyer reclaim after about 7 days** is covered by LiteSVM tests only; it cannot be exercised on devnet today.
 - **Mainnet is not enabled.** See `MAINNET-READINESS.md`: independent audit, upgrade-authority plan, monitoring and legal review come first.
 - The escrow program is hand-assembled sBPF and is **not audited**. Devnet no longer accepts sBPF v0, so it is built as v3.

@@ -5,7 +5,11 @@ import { store } from './store.js';
 
 const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const SYSTEM = '11111111111111111111111111111111', CLOCK = 'SysvarC1ock11111111111111111111111111111111';
-const RPC = 'https://api.devnet.solana.com';
+// The network always comes from the server (one network per deployment). Mainnet uses the public endpoint only for read-only
+// vault checks; every transaction is still built, shown and signed in the wallet.
+const net = () => store.config.network === 'mainnet' ? 'mainnet' : 'devnet';
+const NAME = () => net() === 'mainnet' ? 'Mainnet' : 'Devnet';
+const RPC_URLS = { devnet: 'https://api.devnet.solana.com', mainnet: 'https://api.mainnet-beta.solana.com' };
 export function base58(bytes) { let n = 0n, out = ''; for (const b of bytes) n = n * 256n + BigInt(b); while (n) { out = alphabet[Number(n % 58n)] + out; n /= 58n; } for (const b of bytes) { if (b) break; out = '1' + out; } return out; }
 function publicBytes(s) { let n = 0n; for (const c of s) { const v = alphabet.indexOf(c); if (v < 0) throw Error('Invalid public address'); n = n * 58n + BigInt(v); } const b = []; while (n) { b.unshift(Number(n % 256n)); n /= 256n; } for (const c of s) { if (c !== '1') break; b.unshift(0); } if (b.length !== 32) throw Error('Invalid public address length'); return Uint8Array.from(b); }
 const join = (...parts) => Uint8Array.from(parts.flatMap(p => Array.from(p)));
@@ -21,25 +25,26 @@ window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: wall
 async function rpc(method, params) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
   try {
-    const r = await fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: ctl.signal });
+    const r = await fetch(RPC_URLS[net()], { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: ctl.signal });
     if (!r.ok) throw Error();
     const j = await r.json();
     if (j.error) throw Error(j.error.message);
     return j.result;
   } catch (e) {
-    throw Error(e.name === 'AbortError' ? 'Devnet RPC timed out. Nothing was sent. Try again in a moment.' : 'Devnet RPC is unavailable. Nothing was sent. Try again shortly.');
+    throw Error(e.name === 'AbortError' ? `${NAME()} RPC timed out. Nothing was sent. Try again in a moment.` : `${NAME()} RPC is unavailable. Nothing was sent. Try again shortly.`);
   } finally { clearTimeout(timer); }
 }
 
 export async function taskSeed(id) { const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', encodeText(id))); return encodeText(Array.from(hash.slice(0, 16), b => b.toString(16).padStart(2, '0')).join('')); }
 export const vaultFor = async (task, program) => base58(new Uint8Array(await crypto.subtle.digest('SHA-256', join(publicBytes(task.buyer), await taskSeed(task.id), publicBytes(program)))));
 export const quote = () => api.get('escrow/quote');
-export const explorerTx = sig => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
-export const explorerAddr = a => `https://explorer.solana.com/address/${a}?cluster=devnet`;
+const cluster = () => net() === 'mainnet' ? '' : '?cluster=devnet';
+export const explorerTx = sig => `https://explorer.solana.com/tx/${sig}${cluster()}`;
+export const explorerAddr = a => `https://explorer.solana.com/address/${a}${cluster()}`;
 
 function findWallet() {
   const w = [...registered].find(w => w.accounts.some(a => a.address === store.wallet) && w.features['solana:signAndSendTransaction']);
-  if (!w) throw Error('Reconnect Phantom with Solana devnet enabled, then try again. Nothing was sent.');
+  if (!w) throw Error(`Reconnect Phantom on Solana ${net()}, then try again. Nothing was sent.`);
   return w;
 }
 
@@ -47,15 +52,15 @@ function findWallet() {
 export async function execute(task, action, onStage) {
   const program = store.config.program;
   const buyer = task.buyer, seller = task.publisher;
-  if (!program || !seller || buyer === seller) throw Error('Escrow needs a deployed devnet program and two different wallets.');
+  if (!program || !seller || buyer === seller) throw Error(`Escrow needs a deployed ${net()} program and two different wallets.`);
   onStage({ stage: 'checking' });
   const wallet = findWallet(), actor = store.wallet;
   const account = wallet.accounts.find(a => a.address === actor);
   const seed = await taskSeed(task.id), vault = await vaultFor(task, program);
   const info = (await rpc('getAccountInfo', [vault, { encoding: 'base64', commitment: 'confirmed' }])).value;
   const funding = action === 'fund';
-  if (funding && info) throw Error('This task already has a vault on devnet. Use "I already sent a transaction" to link it, or refresh the status.');
-  if (!funding && (!info || info.owner !== program)) throw Error('No active vault was found on devnet for this task.');
+  if (funding && info) throw Error(`This task already has a vault on ${net()}. Use "I already sent a transaction" to link it, or refresh the status.`);
+  if (!funding && (!info || info.owner !== program)) throw Error(`No active vault was found on ${net()} for this task.`);
   if (!funding) {
     const data = atob(info.data[0]);
     if (data.length !== 73 || base58(Uint8Array.from(data.slice(1, 33), c => c.charCodeAt(0))) !== buyer || base58(Uint8Array.from(data.slice(33, 65), c => c.charCodeAt(0))) !== seller) throw Error('The vault does not match this task. Nothing was sent.');
@@ -81,10 +86,10 @@ export async function execute(task, action, onStage) {
   onStage({ stage: 'awaiting_signature' });
   let signed;
   try {
-    signed = await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account, chain: 'solana:devnet', transaction: join([1], new Uint8Array(64), message) });
+    signed = await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account, chain: `solana:${net()}`, transaction: join([1], new Uint8Array(64), message) });
   } catch (e) {
     if (e?.code === 4001 || /reject|denied|declin|cancel/i.test(e?.message || '')) throw Error('You declined the request in your wallet. Nothing was sent and nothing was charged.');
-    throw Error('The wallet could not send the transaction. Nothing is confirmed. Check your devnet balance and try again.');
+    throw Error(`The wallet could not send the transaction. Nothing is confirmed. Check your ${net()} balance and try again.`);
   }
   const signature = base58(signed[0].signature);
   onStage({ stage: 'submitted', signature });

@@ -1,12 +1,15 @@
 import json
+import os
 import sys
+import tempfile
 import threading
 import unittest
 import pathlib
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from helpers import Env, wallet  # noqa: E402
-from axenqo import db, payments  # noqa: E402
+from axenqo import config, db, payments  # noqa: E402
 
 
 def make_agent(env, owner="publisher", name="Planner"):
@@ -438,6 +441,55 @@ class Escrow(unittest.TestCase):
         e.post("buyer", f"/api/tasks/{tid}/payments", dict(kind="fund", signature=sig))
         self.assertEqual(e.get("buyer", f"/api/tasks/{tid}")[1]["payments"][1]["status"], "failed")
 
+    def test_underfunded_vault_is_never_accepted_as_funded(self):
+        """A vault that covers the reward but not its own rent can never be settled, so it must not unlock work."""
+        e, tid = self.env, self.tid
+        sig = e.chain.land(self.row(), "fund", e.addr("buyer"))
+        for v in e.chain.vaults.values():
+            v["lamports"] = 10_000_000 + 1_531_680 - 1   # one lamport short of reward + rent
+        e.post("buyer", f"/api/tasks/{tid}/payments", dict(kind="fund", signature=sig))
+        v = e.get("buyer", f"/api/tasks/{tid}")[1]
+        self.assertEqual(v["payments"][0]["status"], "failed")
+        self.assertNotEqual(v["payment_status"], "funded")
+
+    def test_pause_switch_blocks_new_funding_but_never_settlement(self):
+        e, tid = self.env, self.tid
+        sig = e.chain.land(self.row(), "fund", e.addr("buyer"))
+        os.environ["AXENQO_PAUSE_FUNDING"] = "1"
+        try:
+            s, body = e.post("buyer", f"/api/tasks/{tid}/payments", dict(kind="fund", signature=sig))
+            self.assertEqual(s, 409)
+            self.assertIn("paused", body["error"])
+            self.assertTrue(e.get("buyer", "/api/config")[1]["funding_paused"])
+        finally:
+            del os.environ["AXENQO_PAUSE_FUNDING"]
+        # once resumed the same transaction is accepted, and a pause never blocks an exit from an existing vault
+        self.assertEqual(e.post("buyer", f"/api/tasks/{tid}/payments", dict(kind="fund", signature=sig))[0], 200)
+        os.environ["AXENQO_PAUSE_FUNDING"] = "1"
+        try:
+            rsig = e.chain.land(self.row(), "refund", e.addr("publisher"))
+            self.assertEqual(e.post("publisher", f"/api/tasks/{tid}/payments", dict(kind="refund", signature=rsig))[0], 200)
+        finally:
+            del os.environ["AXENQO_PAUSE_FUNDING"]
+
+    def test_open_vault_limit_stops_the_next_funding(self):
+        e, tid = self.env, self.tid
+        e.post("buyer", f"/api/tasks/{tid}/payments", dict(kind="fund", signature=e.chain.land(self.row(), "fund", e.addr("buyer"))))
+        s, second = e.post("buyer", "/api/tasks", dict(agent=self.agent, brief="Plan a second launch for next month.", fund=True))
+        self.assertEqual(s, 200)
+        with db.read() as c:
+            row = dict(c.execute("select * from tasks where id=?", (second["id"],)).fetchone())
+        sig = e.chain.land(row, "fund", e.addr("buyer"))
+        os.environ["AXENQO_MAX_OPEN_VAULTS"] = "1"
+        try:
+            s, body = e.post("buyer", f"/api/tasks/{second['id']}/payments", dict(kind="fund", signature=sig))
+            self.assertEqual(s, 409)
+            self.assertIn("limit", body["error"])
+            os.environ["AXENQO_MAX_OPEN_VAULTS"] = "2"
+            self.assertEqual(e.post("buyer", f"/api/tasks/{second['id']}/payments", dict(kind="fund", signature=sig))[0], 200)
+        finally:
+            del os.environ["AXENQO_MAX_OPEN_VAULTS"]
+
     def test_publisher_refund(self):
         e, tid = self.env, self.tid
         e.post("buyer", f"/api/tasks/{tid}/payments", dict(kind="fund", signature=e.chain.land(self.row(), "fund", e.addr("buyer"))))
@@ -459,6 +511,78 @@ class Escrow(unittest.TestCase):
         s, t = e.post("buyer", "/api/tasks", dict(agent="relay", brief="Plan the launch for me please.", fund=True))
         self.assertEqual(e.get("buyer", f"/api/tasks/{t['id']}")[1]["escrow"], False)  # built-in agents have no recipient
         self.assertEqual(e.post("buyer", f"/api/tasks/{t['id']}/payments", dict(kind="fund", signature="x" * 88))[0], 409)
+
+
+class NetworkSafety(unittest.TestCase):
+    """Mainnet is opt-in, isolated and refuses to start unless every gate holds. These run in a clean subprocess because the network is read at import time."""
+
+    def probe(self, env, code="from axenqo import config; import json; print(json.dumps(dict(net=config.NETWORK, db=config.db_path().name, program=config.program(), problems=config.mainnet_problems())))"):
+        import subprocess
+        base = {k: v for k, v in os.environ.items() if not k.startswith("AXENQO_")}
+        base.update(env, AXENQO_DATA_DIR=tempfile.mkdtemp())
+        out = subprocess.run([sys.executable, "-I", "-B", "-c", "import sys; sys.path.insert(0, %r); %s" % (str(ROOT), code)], env=base, capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.returncode, 0, out.stderr[-400:])
+        return json.loads(out.stdout.strip().splitlines()[-1])
+
+    FULL = dict(AXENQO_NETWORK="mainnet", AXENQO_MAINNET_PROGRAM="3tVoNXvx59T3ozkZYQTXvMeur6tQYAmYqtfs1FgzVgDs", AXENQO_MAINNET_PROGRAM_SHA256="a" * 64,
+                AXENQO_MAINNET_UPGRADE_AUTHORITY="none", AXENQO_MAINNET_AUDIT_REF="Audit 2027-01 (example)", AXENQO_MAINNET_RPC="https://rpc.example.org",
+                AXENQO_ORIGIN="https://axenqo.example", AXENQO_MAX_OPEN_VAULTS="5")
+
+    def test_devnet_is_the_default_and_unchanged(self):
+        r = self.probe({})
+        self.assertEqual((r["net"], r["db"], r["problems"]), ("devnet", "workspace.sqlite", []))
+
+    def test_mainnet_with_no_configuration_lists_every_gate(self):
+        r = self.probe({"AXENQO_NETWORK": "mainnet"})
+        self.assertEqual((r["net"], r["db"]), ("mainnet", "workspace-mainnet.sqlite"))
+        self.assertEqual(r["program"], "")
+        self.assertGreaterEqual(len(r["problems"]), 7)
+
+    def test_mainnet_complete_configuration_passes_and_ignores_devnet_settings(self):
+        r = self.probe(dict(self.FULL, AXENQO_DEVNET_PROGRAM="11111111111111111111111111111112"))
+        self.assertEqual(r["problems"], [])
+        self.assertEqual(r["program"], self.FULL["AXENQO_MAINNET_PROGRAM"])  # never the devnet program or receipt file
+
+    def test_each_mainnet_gate_is_individually_enforced(self):
+        for key, bad in [("AXENQO_MAINNET_PROGRAM", ""), ("AXENQO_MAINNET_PROGRAM_SHA256", "zz"), ("AXENQO_MAINNET_UPGRADE_AUTHORITY", ""),
+                         ("AXENQO_MAINNET_AUDIT_REF", ""), ("AXENQO_MAINNET_RPC", "http://rpc.example.org"), ("AXENQO_MAINNET_RPC", "https://api.devnet.solana.com"),
+                         ("AXENQO_ORIGIN", "http://axenqo.example"), ("AXENQO_MAX_OPEN_VAULTS", "0")]:
+            cfg = dict(self.FULL); cfg[key] = bad
+            if not bad:
+                cfg.pop(key)
+            self.assertTrue(self.probe(cfg)["problems"], f"{key}={bad!r} must block startup")
+
+    def test_unknown_network_name_is_refused(self):
+        import subprocess
+        base = {k: v for k, v in os.environ.items() if not k.startswith("AXENQO_")}
+        base["AXENQO_NETWORK"] = "mainnet-beta"
+        out = subprocess.run([sys.executable, "-I", "-B", "-c", "import sys; sys.path.insert(0, %r); import axenqo.config" % str(ROOT)], env=base, capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(out.returncode, 0)
+
+    def test_database_bound_to_one_network_is_refused_by_the_other(self):
+        d = pathlib.Path(tempfile.mkdtemp())
+        old = config.DATA_DIR
+        config.DATA_DIR = d
+        try:
+            db.init()
+            with db.tx() as c:
+                c.execute("update meta set value='mainnet' where key='network'")
+            with self.assertRaises(RuntimeError):
+                db.init()
+        finally:
+            config.DATA_DIR = old
+
+    def test_wrong_cluster_is_refused_before_anything_is_used(self):
+        real, real_program = payments.transport, config.program
+        try:
+            config.program = lambda: ""   # this check is about the cluster only
+            payments.transport = lambda method, params=None: "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d" if method == "getGenesisHash" else None
+            problems = payments.verify_cluster()   # this process runs on devnet, the endpoint says mainnet
+            self.assertTrue(problems and "not Solana devnet" in problems[0], problems)
+            payments.transport = lambda method, params=None: config.GENESIS_HASH["devnet"] if method == "getGenesisHash" else None
+            self.assertEqual(payments.verify_cluster(), [])  # no program configured here, so only the cluster is checked
+        finally:
+            payments.transport, config.program = real, real_program
 
 
 class Workspace(unittest.TestCase):
