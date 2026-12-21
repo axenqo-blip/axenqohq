@@ -12,7 +12,7 @@ You do every wallet step yourself. The tool never asks for seed phrases or priva
 5. Stop other servers on port 8742.
 
 ## 1. Run the local proof first
-    cd "path\to\axenqo\devnet"
+    cd path\to\axenqo\devnet
     python -I -B start.py --test
 Expected last lines: `Release verified`, `Seller refund verified`, `Timeout refund verified`. This uses synthetic wallets in LiteSVM and costs nothing. (Already passing on this machine.)
 
