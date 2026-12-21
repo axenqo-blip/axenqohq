@@ -24,6 +24,8 @@ def murmur3_32(data,seed=0):
     return h
 SOL_SHA256=murmur3_32(b'sol_sha256')
 assert SOL_SHA256==0x11f49d86
+SOL_GET_RENT=murmur3_32(b'sol_get_rent_sysvar')
+SOL_GET_RENT-=(1<<32)*(SOL_GET_RENT>>31)  # imm is a signed 32-bit field
 code=[]
 labels={}
 def label(name):labels[name]=len(code)
@@ -92,6 +94,28 @@ fail_if_ne(0,33)
 expect(9,10384,0,1)
 expect(6,88,0,1)
 emit(0x1d,7,8,'fail')
+# Init must be funded with reward + the cluster's rent exemption for 73 bytes, read from the Rent sysvar (never hard-coded:
+# it is 517575 on devnet and mainnet, 1398960 in LiteSVM). Otherwise release and refunds would fail on rent and lock the funds.
+# required = (128 + 73) * lamports_per_byte * threshold (1.0 or 2.0, anything else is refused) + reward
+ptr(1,10,-120)
+emit(0x85,0,0,0,SOL_GET_RENT)
+fail_if_ne(0,0)
+read(2,10,-120)
+emit(0x25,2,0,'fail',1000000000)
+move(3,2);emit(0x67,3,0,0,7)
+move(4,2);emit(0x67,4,0,0,6)
+move(5,2);emit(0x67,5,0,0,3)
+emit(0x0f,2,3);emit(0x0f,2,4);emit(0x0f,2,5)
+read(0,10,-112)
+emit(0x18,3,0,0,0);emit(0,0,0,0,0x3FF00000)
+emit(0x1d,0,3,'rentdone')
+emit(0x18,3,0,0,0);emit(0,0,0,0,0x40000000)
+emit(0x5d,0,3,'fail')
+emit(0x0f,2,2)
+label('rentdone')
+add(2,10000000)
+read(0,6,72)
+emit(0xad,0,2,'fail')
 same(6,40,9,10417)
 # SHA256(buyer, task seed, program) must equal vault address.
 stack_slice(-48,7,8)

@@ -221,6 +221,28 @@ def _(w):
     rejected(w, r, "vault is 1 lamport short of reward + rent")
 
 
+@case("init: HARDENING the rent floor follows the cluster Rent sysvar (mainnet values, exact boundary)", hardening=True)
+def _(w):
+    for rent in (s.Rent(2575, 1.0, 50), s.Rent(3480, 2.0, 50)):  # 517575 on devnet/mainnet today; the older formula
+        w2 = World()
+        w2.vm.set_rent(rent)
+        floor = w2.vm.minimum_balance_for_rent_exemption(SIZE)
+        w2.rent = floor
+        _, _, r = w2.fund(lamports=REWARD + floor - 1)
+        rejected(w2, r, f"1 lamport under reward + {floor} rent")
+        w3 = World()
+        w3.vm.set_rent(rent)
+        _, _, r = w3.fund(lamports=REWARD + floor)
+        accepted(w3, r, f"exactly reward + {floor} rent")
+
+
+@case("init: HARDENING an unknown rent threshold is refused (fails closed)", hardening=True)
+def _(w):
+    w.vm.set_rent(s.Rent(3480, 1.5, 50))
+    _, _, r = w.fund(lamports=REWARD + 10 * w.vm.minimum_balance_for_rent_exemption(SIZE))
+    rejected(w, r, "unsupported exemption threshold accepted")
+
+
 # ---------------------------------------------------------------- release attacks
 @case("release: the buyer releases to the seller and balances are exact")
 def _(w):

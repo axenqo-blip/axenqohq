@@ -19,7 +19,7 @@ Expected last lines: `Release verified`, `Seller refund verified`, `Timeout refu
 ## 2. Start the deployment tool
 Double-click `devnet\Devnet.cmd` (it re-runs the local test, then serves http://127.0.0.1:8742/). Open that address in the browser where Phantom is installed.
 
-Built-in safety checks: the binary must match the pinned SHA-256 `d816cae3bdf4ed60272b97f2250d121b67bb53f65ab250b6cbf1eee773ff9c1b`, and the tool refuses any cluster whose genesis hash is not devnet.
+Built-in safety checks: the binary must match the pinned SHA-256 `3bafbed2e29137687f85b4446139d9118172a387587bc349593fb2d53bf780b7`, and the tool refuses any cluster whose genesis hash is not devnet.
 
 ## 3. Deploy (Buyer wallet)
 1. Paste the Buyer and Seller public addresses.

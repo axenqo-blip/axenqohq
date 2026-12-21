@@ -1,5 +1,5 @@
 # Devnet release
-This folder is the source of the Windows devnet build. assemble.py emits the program directly as sBPF v3 (the v0 build is kept in legacy/ for reference; Solana devnet no longer accepts v0 deployments). The older C implementation in ../escrow is a separate reference. Use the included binary only for devnet. SHA-256 d816cae3bdf4ed60272b97f2250d121b67bb53f65ab250b6cbf1eee773ff9c1b.
+This folder is the source of the Windows devnet build. assemble.py emits the program directly as sBPF v3 (the v0 build is kept in legacy/ for reference; Solana devnet no longer accepts v0 deployments). The older C implementation in ../escrow is a separate reference. Use the included binary only for devnet. SHA-256 3bafbed2e29137687f85b4446139d9118172a387587bc349593fb2d53bf780b7.
 
 Windows x64, Python 3.12. Run Devnet.cmd. The launcher checks the pinned Solders 0.29.0 Windows wheel against SHA-256, extracts its extension and verifies the binary against the assembly source. The local test uses synthetic account addresses, with signature checking disabled only in LiteSVM. For an offline rerun use python -I -B start.py --test after the first download.
 
