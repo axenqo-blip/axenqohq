@@ -3,7 +3,7 @@ import { isMain } from './network.js';
 import { preview } from './previews.js';
 import { href } from './router.js';
 
-export const SOCIAL = { github: '', x: 'https://x.com/axenqo', reddit: '' }; // official X account; GitHub and Reddit stay hidden until filled in
+export const SOCIAL = { github: 'https://github.com/axenqo-blip/axenqohq', x: 'https://x.com/axenqo', reddit: '' }; // Reddit stays hidden until filled in
 
 export const STATUS = {
   draft: ['s_draft', 'muted', 'Draft'], open: ['s_open', 'info', 'Open for offers'], awaiting_funding: ['s_fund', 'warn', 'Awaiting funding'],

@@ -1,4 +1,4 @@
-# AXENQO: Final report
+# AXENQO status report
 
 Status as of 2026-12-21. The app runs locally. The escrow program is deployed on **Solana devnet** (exercised end to end) and on **Solana mainnet** (deployed, byte-verified, and exercised once with real funds: fund and release). The AXENQO server is not publicly hosted on mainnet; the only funded vault is the owner's own 0.01 SOL test, so no user funds are at risk today.
 
