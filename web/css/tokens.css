@@ -1,0 +1,32 @@
+/* AXENQO design tokens. Two font families, both system stacks (no downloads, no licensing issues). */
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+
+  /* Forest */
+  --forest-950: #07140f; --forest-900: #0b1f19; --forest-850: #0e2a22; --forest-800: #12352b; --forest-700: #1a4a3b; --forest-600: #235940; --forest-500: #2f7352;
+  /* Lime accent */
+  --lime-200: #e4f8c4; --lime-300: #d6f5a3; --lime-400: #c5ee88; --lime-500: #aee06a;
+  /* Warm cream */
+  --cream-50: #fbf9f2; --cream-100: #f6f3e8; --cream-200: #ece7d6; --cream-300: #ddd6c0; --cream-400: #c9c1a6;
+
+  /* Semantic: light surfaces */
+  --bg: var(--cream-100); --surface: #fffefa; --surface-2: var(--cream-50); --sunken: var(--cream-200);
+  --ink: #10241d; --ink-2: #3a4e45; --ink-3: #586a60; --line: #ded8c5; --line-strong: #c4bca3;
+  --brand: var(--forest-600); --brand-ink: #174532; --accent: var(--lime-400);
+  --focus: #1d6b4c;
+  --info: #24627f; --info-bg: #e1eff5; --ok: #1d6b3d; --ok-bg: #dcf0dc; --warn: #7d5200; --warn-bg: #fbeecb;
+  --bad: #9a2d20; --bad-bg: #f9e0da; --review: #55439f; --review-bg: #e9e5f7; --muted: #55665c; --muted-bg: #ebe7d8;
+
+  /* Semantic: dark surfaces */
+  --d-bg: var(--forest-900); --d-surface: var(--forest-850); --d-raised: var(--forest-800); --d-line: #24493d; --d-ink: #eef3e4; --d-ink-2: #b4cabc; --d-ink-3: #8fa89b;
+
+  /* Spacing, radius, elevation */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+  --r-sm: 6px; --r: 10px; --r-lg: 16px; --r-xl: 22px;
+  --e1: 0 1px 0 rgba(16, 36, 29, .04), 0 1px 3px rgba(16, 36, 29, .07);
+  --e2: 0 8px 28px rgba(16, 36, 29, .12), 0 1px 3px rgba(16, 36, 29, .08);
+  --e3: 0 28px 70px rgba(2, 14, 10, .45);
+  --ease: cubic-bezier(.2, .7, .2, 1); --t-fast: .12s; --t: .2s;
+  --wrap: 1200px; --header-h: 64px;
+}

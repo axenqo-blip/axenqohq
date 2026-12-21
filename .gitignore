@@ -1,0 +1,18 @@
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+backups/
+screenshots/
+.playwright-mcp/
+__pycache__/
+*.pyc
+.env
+node_modules/
+
+# local-only
+studio-production/
+.claude/
+launch_live_ai.log
+*.log
+devnet/solders.pyd
+devnet/solders.whl

@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AXENQO · Devnet</title>
+<style>body{margin:6vh auto;max-width:760px;padding:22px;font:16px/1.55 Segoe UI,sans-serif;background:#f4f4ed;color:#153a30}h1{font:48px Georgia}input,button{font:inherit;padding:11px;border:1px solid #bccfbf;border-radius:6px}input{width:100%;box-sizing:border-box;margin-bottom:16px}button{background:#c9ef92;cursor:pointer;margin-bottom:8px}button:disabled{opacity:.55}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:#163a30;color:#eaffda;border-radius:8px}a{color:inherit}strong{letter-spacing:2px}#history{overflow-wrap:anywhere}</style>
+<strong>AXENQO / SOLANA DEVNET</strong><h1>Escrow verification</h1>
+<p>The buyer deploys the program and funds two separate test vaults. The buyer releases the first payment. Switch to the seller to refund the second. Each test uses 0.01 devnet SOL plus rent. Every transaction requires wallet approval.</p>
+<label>Buyer and deployment authority · public address<input id="buyer" autocomplete="off"></label>
+<label>Seller · public address<input id="seller" autocomplete="off"></label>
+<button id="connect">Connect Phantom</button> <button id="check">Check next step</button>
+<p id="identity"></p><pre id="statusBox">Use a test wallet on Solana devnet.</pre>
+<button disabled id="approve">Review in wallet</button>
+<div id="history"></div>
+<script>
+const wallets=new Set(),registry={register(...items){items.forEach(w=>wallets.add(w));return()=>items.forEach(w=>wallets.delete(w))}};
+window.addEventListener('wallet-standard:register-wallet',e=>e.detail(registry));
+window.dispatchEvent(new CustomEvent('wallet-standard:app-ready',{detail:registry}));
+const $=id=>document.getElementById(id);
+let wallet,account,ready;
+function invalidate(){ready=null;$('approve').disabled=true}
+function report(error){invalidate();$('statusBox').textContent=error.message}
+for(const id of ['buyer','seller']){
+ $(id).value=localStorage.getItem(id)||'';
+ $(id).oninput=invalidate
+}
+$('connect').onclick=async()=>{
+ try{
+ invalidate();wallet=[...wallets].find(w=>w.name==='Phantom'&&w.features['solana:signAndSendTransaction']);
+ if(!wallet)throw Error('Enable Phantom in this browser and refresh.');
+ const result=await wallet.features['standard:connect'].connect();
+ account=result.accounts[0];
+ $('identity').textContent='Connected · '+account.address;
+ if(!$('buyer').value)$('buyer').value=account.address;
+ }catch(e){report(e)}
+};
+async function next(){
+ invalidate();
+ if(!account)throw Error('Connect Phantom first.');
+ const req={buyer:$('buyer').value.trim(),seller:$('seller').value.trim(),actor:account.address};
+ $('statusBox').textContent='Checking devnet and simulating the next instruction…';
+ const res=await fetch('/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+ const {tx,error,...info}=await res.json();
+ if(error)throw Error(error);
+ for(const id of ['buyer','seller'])localStorage.setItem(id,req[id]);
+ $('statusBox').textContent=JSON.stringify(info,null,2);
+ ready=tx;$('approve').disabled=!tx;
+}
+$('check').onclick=()=>next().catch(report);
+function b58(bytes){
+ let n=0n,text='';
+ for(const b of bytes)n=n*256n+BigInt(b);
+ while(n){text='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'[Number(n%58n)]+text;n/=58n}
+ for(const b of bytes){if(b)break;text='1'+text}return text
+}
+$('approve').onclick=async()=>{
+ try{
+ const raw=ready;invalidate();$('check').disabled=true;
+ const [r]=await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({account,chain:'solana:devnet',transaction:Uint8Array.from(atob(raw),c=>c.charCodeAt(0))});
+ const signature=b58(r.signature);
+ const link=document.createElement('a');link.href='https://explorer.solana.com/tx/'+signature+'?cluster=devnet';link.target='_blank';link.rel='noopener';link.textContent=signature;
+ $('history').prepend(link,document.createElement('br'));
+ $('statusBox').textContent='Waiting for devnet confirmation…';
+ for(let i=0;i<25;i++){
+ await new Promise(r=>setTimeout(r,1600));
+ const status=(await(await fetch('https://api.devnet.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getSignatureStatuses',params:[[signature]]})})).json()).result?.value[0];
+ if(status?.err)throw Error(JSON.stringify(status.err));
+ if(['confirmed','finalized'].includes(status?.confirmationStatus)){await next();return}
+ }
+ throw Error('Confirmation pending. Check the transaction link before continuing.')
+ }catch(e){report(e)}finally{$('check').disabled=false}
+};
+</script></html>

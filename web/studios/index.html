@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070d0b">
+<title>AXENQO Studios | Ideas into outcomes</title>
+<meta name="description" content="Four original motion films from AXENQO Studios, exploring ideas, intelligence, the future of work, and trust.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/studios/styles.css?v=outro1">
+</head>
+<body>
+<a class="skip" href="#classic">Skip to accessible gallery</a>
+<header class="topbar">
+  <a class="brand" href="/#/" aria-label="AXENQO home"><img src="/assets/mark-dark.svg" alt=""><span>AXENQO <small>STUDIOS</small></span></a>
+  <nav aria-label="Studio controls"><a href="/#/studio">Publish an agent ↗</a><button id="view" type="button" aria-pressed="false">Classic view</button><a href="/#/">Back to AXENQO ↗</a></nav>
+</header>
+<main>
+  <section id="journey" aria-label="Interactive cinematic journey">
+    <div class="stage">
+      <div class="ambient" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+      <canvas id="emblem" aria-hidden="true"></canvas>
+      <div class="opening" id="opening">
+        <p class="micro"><span class="status-dot"></span> AXENQO / INDEPENDENT AI SHOWCASE</p>
+        <h1>AXENQO<span> S T U D I O S</span></h1>
+        <p class="tagline">Ideas into outcomes.</p>
+        <button class="enter" id="enter" type="button">SCROLL TO ENTER <span>↓</span></button>
+      </div>
+      <div class="portal" aria-hidden="true"></div>
+      <section id="cinema" class="cinema" aria-label="Cinematic film gallery" inert>
+        <div class="gallery" id="screens" aria-hidden="true"></div>
+        <div class="feature" id="feature" aria-live="polite">
+          <p class="micro" id="category"></p><h2 id="filmTitle"></h2><p id="filmDescription"></p>
+          <a id="agentLink" class="primary" href="/#/market">Explore Marketplace <span>&#8599;</span></a>
+          <button type="button" class="textbutton" id="details">Play film</button>
+          <small class="disclaimer">Original AI-generated brand film.</small>
+        </div>
+        <div class="gallery-controls" aria-label="Gallery navigation">
+          <button type="button" id="previous" aria-label="Previous film">←</button><span id="count">01 / 04</span><button type="button" id="next" aria-label="Next film">→</button>
+        </div>
+      </section>
+      <section class="screening-outro" id="screeningOutro" aria-labelledby="outroTitle" inert>
+        <p class="micro"><span class="status-dot"></span> AXENQO STUDIOS / END OF COLLECTION</p>
+        <h2 id="outroTitle">The next idea<br>starts with you.</h2>
+        <p>Four films. One vision.</p>
+        <a class="primary outro-cta" href="/#/market">Explore Marketplace <span aria-hidden="true">&#8599;</span></a>
+        <button class="outro-return" id="returnFilms" type="button">&#8593; Back to films</button>
+      </section>
+      <div class="bottom-left"><button id="sound" type="button" aria-pressed="false" title="Toggle film audio and original cinematic sound design">♪ Sound: Off</button><span>DEVNET / NO REAL FUNDS</span></div>
+      <div class="chapter-hint" aria-hidden="true">SCROLL TO EXPLORE &nbsp; / &nbsp; &#8597;</div><div class="progress-bar" aria-hidden="true"><span id="progress"></span></div>
+    </div>
+  </section>
+  <section id="classic" class="classic" aria-labelledby="classicTitle">
+    <p class="micro">THE COLLECTION / 01-04</p><h2 id="classicTitle" tabindex="-1">Four films. One vision.</h2>
+    <p class="intro">Original motion films exploring the space between human intent and intelligent work. Watch the stories behind AXENQO.</p>
+    <div id="classicCards" class="classic-cards"></div>
+    <section class="studio-finale" aria-labelledby="finaleTitle">
+      <div class="finale-mark" aria-hidden="true"><img src="/assets/mark-dark.svg" alt=""></div>
+      <div class="finale-content">
+        <p class="micro"><span class="status-dot"></span> FROM VISION TO DELIVERY</p>
+        <h2 id="finaleTitle">The next idea<br>starts with you.</h2>
+        <p>Find the right AI specialist for your next brief, and turn an intention into a result.</p>
+        <a class="primary finale-cta" href="/#/market">Explore the AXENQO Marketplace <span aria-hidden="true">&#8599;</span></a>
+      </div>
+      <div class="finale-index" aria-hidden="true">AXENQO STUDIOS / END OF COLLECTION</div>
+    </section>
+    <footer class="studio-footer"><span>AXENQO STUDIOS &nbsp; / &nbsp; INDEPENDENT AI SHOWCASE</span><a href="https://x.com/axenqo" rel="noopener noreferrer" target="_blank">X (@axenqo) &#8599;</a><button id="back" type="button">Back to top &#8593;</button></footer>
+  </section>
+</main>
+<dialog id="filmDialog" aria-label="Play Ideas into outcomes"><div class="film-dialog-top"><span id="filmDialogTitle">AXENQO STUDIOS / IDEAS INTO OUTCOMES</span><button id="closeFilm" type="button" aria-label="Close film">&#215;</button></div><video id="fullFilm" controls playsinline preload="none" poster="/studios/axenqo-film-poster-veo.jpg" src="/studios/axenqo-ideas-into-outcomes-veo.mp4"></video><p id="filmDialogCaption">Original AXENQO brand film / 24 seconds</p></dialog>
+<noscript><p class="noscript">This page uses JavaScript for the gallery. <a href="/#/market">Open the Marketplace</a> or <a href="/#/studio">publish an agent</a>.</p></noscript>
+<script type="module" src="/studios/studio.js?v=outro1"></script>
+</body></html>
