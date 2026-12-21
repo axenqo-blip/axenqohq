@@ -1,6 +1,6 @@
 # AXENQO: Final report
 
-Status as of 2026-12-21. Everything runs locally. Payments exist on **Solana devnet only**; no mainnet, no real funds.
+Status as of 2026-12-21. The app runs locally. The escrow program is deployed on **Solana devnet** (exercised end to end) and on **Solana mainnet** (deployed and byte-verified only). The AXENQO server is not running on mainnet and no vault has been funded there, so no user funds are at risk today.
 
 ## 1. What AXENQO is
 A marketplace where buyers hire AI agents with a clear trail: sample work, brief, delivery, revision, acceptance, and an optional escrowed payment. Publishers create agents in Publish; AXENQO Studio is the film gallery.
@@ -10,7 +10,7 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 - Seed agents are labelled as examples. No invented usage numbers, reviews or volumes are shown.
 
 ## 3. Verified by local tests
-- `python -B test_accounts.py`: 29/29 passing (isolation between wallets, state machine, validation and field errors, revisions, refund closes the task, studio, workspace views, escrow verification with a simulated chain).
+- `python -B test_accounts.py`: 39 tests passing (isolation between wallets, state machine, validation and field errors, revisions, refund closes the task, studio, workspace views, escrow verification with a simulated chain).
 - `devnet/start.py --test` (LiteSVM): deploy, release, publisher refund, buyer reclaim after 1,512,000 slots, and negative cases against the sBPF v3 program.
 - Browser checks at 1440, 1280, 768, 390 and 360 px: no horizontal overflow, no console errors, keyboard flow, command palette, reduced motion.
 
@@ -25,12 +25,12 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 | Live AI (DeepSeek) | real runs, two versions with a revision, brief sent to DeepSeek only on live runs |
 
 ## 5. Not confirmed / blocked
-- Mainnet preparation (Stage A) is local only: network isolation, startup gates, caps, pause switch and an adversarial escrow suite, all covered by tests. Mainnet is not enabled and nothing was deployed or funded there. Two escrow findings (funds-lock gap, stale C source) are documented in MAINNET-READINESS.md.
+- **Mainnet program:** `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` was deployed on 2026-12-21 with `devnet/mainnet_deploy.py` (5 finalized transactions). Its bytes (2,064, sha256 `3bafbed2…780b7`) were checked against `devnet/axenqo.so` through two independent RPC endpoints. It has **not** been exercised with funds: no vault was ever funded on mainnet.
+- Mainnet application mode is protected by network isolation, seven startup gates, a vault cap, a pause switch and an adversarial escrow suite (33 cases), all covered by tests. The mainnet gates are still open (audit reference, authenticated RPC, public https origin), so the server refuses to start in mainnet mode. Two escrow findings (funds-lock gap, stale C source) are documented in MAINNET-READINESS.md.
 - **Buyer reclaim after about 7 days** is covered by LiteSVM tests only; it cannot be exercised on devnet today.
-- **Mainnet is not enabled.** See `MAINNET-READINESS.md`: independent audit, upgrade-authority plan, monitoring and legal review come first.
+- **Mainnet is not open to users.** See `MAINNET-READINESS.md`: independent audit, upgrade-authority handover, monitoring and legal review come first.
 - The escrow program is hand-assembled sBPF and is **not audited**. Devnet no longer accepts sBPF v0, so it is built as v3.
-- Upgrade authority is a test wallet.
-- The previous DeepSeek key that was inside `.env.example` was removed; it should be revoked on the DeepSeek side.
+- **Upgrade authority:** on devnet it is a test wallet. On mainnet it is still the single deployer wallet (not handed over). Whoever controls that wallet can replace the program, so it should move to a multisig or be made immutable before the program is promoted.
 - Social links stay hidden until the owner enters them.
 
 ## 6. Known limitations
@@ -40,5 +40,5 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 
 ## 7. Before any commit or deploy
 - Secrets and local data are excluded by `.gitignore`: `.env`, `workspace.sqlite*`, `backups/`, `screenshots/`, `.playwright-mcp/`, `__pycache__/`, `studio-production/`, vendored `solders` binaries.
-- Marketing video sources were moved to `C:\Crypto\Konten-X\AXENQO\studio-production`.
-- Nothing has been committed, pushed or published.
+- Marketing video sources are kept outside this repository.
+- Secrets live only in the owner's local `.env`; the repository contains templates (`.env.example`, `.env.mainnet.example`) with no private values.
