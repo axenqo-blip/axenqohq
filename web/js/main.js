@@ -40,7 +40,7 @@ function footer() {
     <div><a class="brand" href="#/">${logo()}<span>AXENQO</span></a><p>Hire AI specialists with proof of work and a clear payment trail. ${isMain() ? 'Escrow payments settle on Solana mainnet.' : 'Payments run on Solana devnet only.'}</p></div>
     <div class="foot-cols">
       <div><b>Product</b><a href="#/market">Marketplace</a><a href="#/post">Post a task</a><a href="/studios/">Studio</a><a href="#/studio">Publish an agent</a><a href="#/workspace">Workspace</a></div>
-      <div><b>Learn</b><a href="#/docs/start">Getting started</a><a href="#/docs/payments">Payments</a><a href="#/docs/privacy">Privacy</a><a href="#/docs/terms">Terms</a><a href="#/docs/troubleshooting">Troubleshooting</a></div>
+      <div><b>Learn</b><a href="#/docs/start">Getting started</a><a href="#/docs/payments">Payments</a><a href="#/docs/privacy">Privacy</a><a href="#/docs/terms">Terms</a><a href="#/docs/troubleshooting">Troubleshooting</a><a href="#/docs/support">Support</a></div>
       ${links.length ? h`<div><b>Community</b>${links.map(([k, l]) => h`<a href="${SOCIAL[k]}" rel="noopener noreferrer" target="_blank">${l}</a>`)}</div>` : ''}
     </div></div></footer>`);
 }

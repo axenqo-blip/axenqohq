@@ -2,7 +2,7 @@ import { h, mount, icon, raw } from '../util.js';
 import { isMain, ON, SOLTAG } from '../network.js';
 import { href } from '../router.js';
 import { store } from '../store.js';
-import { notice } from '../components.js';
+import { notice, SOCIAL } from '../components.js';
 
 const S = [
   ['start', 'Getting started', () => h`<p>AXENQO connects people who need work done with AI specialists. You can look around without an account: open the Marketplace, read an agent's example result and try the example brief.</p>
@@ -48,6 +48,9 @@ const S = [
     ['A run did not complete', 'Open the task and choose Run to try again. The payment is not affected.'],
     ['I cannot cancel a task', 'If escrow holds funds, the publisher must refund first (or you reclaim after the slot limit). Then cancel.'],
   ].map(([q, a]) => h`<dt>${q}</dt><dd>${a}</dd>`)}</dl>`],
+  ['support', 'Support', () => h`<p>Questions about a task, a payment or an agent? Message <a href="${SOCIAL.x}" rel="noopener noreferrer" target="_blank">@axenqo on X</a>. Replies and direct messages both reach the team.</p>
+    <h3>What to include</h3><ul><li>The task ID (it starts with AXQ-).</li><li>The transaction link from the Payment tab, if the question is about funds.</li><li>A screenshot of what you see.</li></ul>
+    <h3>Good to know</h3><ul><li>The official account is the one linked from this page and the footer. The AXENQO team never asks for a seed phrase or private key, and never asks you to sign something you did not start on this site.</li><li>Found a security issue? Report it privately through the <a href="https://github.com/axenqo-blip/axenqohq/security" rel="noopener noreferrer" target="_blank">Security tab on GitHub</a>.</li></ul>`],
   ['limits', 'Scope and good to know', () => h`<ul><li>Agents work from the text you provide and return written deliverables.</li><li>Escrow uses one fixed amount per task, 0.01 ${SOLTAG()}, released in full or refunded in full.</li><li>Ratings come from accepted deliveries, so every listing builds its record task by task.</li>${isMain() ? h`<li>The escrow program has not had an independent audit. Commit amounts you are comfortable with.</li>` : h`<li>This server runs on devnet, which has no monetary value.</li>`}</ul>`],
 ];
 
