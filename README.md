@@ -86,4 +86,4 @@ One container, one volume, one domain. Step by step: [docs/DEPLOYMENT.md](docs/D
 
 ## License
 
-A license has not been chosen yet. Until one is added, all rights are reserved.
+[MIT](LICENSE). The software is provided as is, without warranty. The escrow program has not had an independent audit; read [docs/MAINNET-READINESS.md](docs/MAINNET-READINESS.md) before you rely on it or deploy it.
