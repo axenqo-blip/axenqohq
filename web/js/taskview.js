@@ -1,4 +1,5 @@
 // The task detail view, shared by the standalone page and the workspace side panel.
+import { isMain, ON, NETNAME, SOLTAG } from './network.js';
 import { h, mount, icon, on, $, markdown, dialog, toast, sol, ago, fmtTime, fmtDateTimeFull, shortAddr, plural } from './util.js';
 import { api } from './api.js';
 import { store } from './store.js';
@@ -18,11 +19,11 @@ const moneyLine = t => {
   const v = t.vault ? h` <a class="mono" target="_blank" rel="noopener" href="${explorerAddr(t.vault)}">${shortAddr(t.vault)} ${icon('external')}</a>` : '';
   if (!t.escrow) return h`${icon('receipt')}<span>No escrow on this task. No funds are involved.</span>`;
   return ({
-    none: h`${icon('s_fund')}<span>Not funded yet. <b>0.01 devnet SOL</b> will be held in a vault that only the program can release.</span>`,
-    submitted: h`${icon('clock')}<span>Funding submitted. Waiting for devnet confirmation.</span>`,
-    funded: h`${icon('lock')}<span><b>0.01 devnet SOL</b> is held in vault${v}. It moves only on release or refund.</span>`,
-    released: h`${icon('check')}<span><b>0.01 devnet SOL</b> was released to the publisher. Vault${v}</span>`,
-    refunded: h`${icon('refresh')}<span><b>0.01 devnet SOL</b> was refunded to the buyer. Vault${v}</span>`,
+    none: h`${icon('s_fund')}<span>Not funded yet. <b>0.01 ${SOLTAG()}</b> will be held in a vault that only the program can release.</span>`,
+    submitted: h`${icon('clock')}<span>Funding submitted. Waiting for ${ON()} confirmation.</span>`,
+    funded: h`${icon('lock')}<span><b>0.01 ${SOLTAG()}</b> is held in vault${v}. It moves only on release or refund.</span>`,
+    released: h`${icon('check')}<span><b>0.01 ${SOLTAG()}</b> was released to the publisher. Vault${v}</span>`,
+    refunded: h`${icon('refresh')}<span><b>0.01 ${SOLTAG()}</b> was refunded to the buyer. Vault${v}</span>`,
     failed: h`${icon('alert')}<span>The last funding attempt failed. No funds moved. You can try again.</span>`,
   })[t.payment_status];
 };
@@ -128,19 +129,19 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
   function payment() {
     const pend = t.payments.some(p => p.status === 'submitted');
     const names = { fund: 'Fund vault', release: 'Release to publisher', refund: 'Refund to buyer' };
-    return h`<section class="pay">      ${t.escrow ? h`<dl class="kv"><div><dt>Network</dt><dd>Solana devnet</dd></div><div><dt>Amount held</dt><dd class="num">0.01 SOL</dd></div><div><dt>Vault</dt><dd>${t.vault ? h`<a class="mono wrap-anywhere" target="_blank" rel="noopener" href="${explorerAddr(t.vault)}">${t.vault} ${icon('external')}</a>` : '—'}</dd></div><div><dt>Program</dt><dd class="mono">${t.program ? shortAddr(t.program) : 'Not configured'}</dd></div></dl>` : ''}
+    return h`<section class="pay">      ${t.escrow ? h`<dl class="kv"><div><dt>Network</dt><dd>${NETNAME()}</dd></div><div><dt>Amount held</dt><dd class="num">0.01 SOL</dd></div><div><dt>Vault</dt><dd>${t.vault ? h`<a class="mono wrap-anywhere" target="_blank" rel="noopener" href="${explorerAddr(t.vault)}">${t.vault} ${icon('external')}</a>` : '—'}</dd></div><div><dt>Program</dt><dd class="mono">${t.program ? shortAddr(t.program) : 'Not configured'}</dd></div></dl>` : ''}
       <div class="pay-actions">${t.actions.includes('fund') ? h`<button class="btn primary" data-act="fund">Fund escrow</button>` : ''}${t.actions.includes('release') ? h`<button class="btn primary" data-act="release">Release payment</button>` : ''}${t.actions.includes('refund') ? h`<button class="btn secondary" data-act="refund">${t.role === 'buyer' ? 'Reclaim funds' : 'Refund the buyer'}</button>` : ''}${pend ? h`<button class="btn ghost" data-act="sync">${icon('refresh')}Check status</button>` : ''}</div>
       ${t.actions.includes('refund') && t.role === 'buyer' ? h`<p class="fine">The program only lets you reclaim after 1,512,000 slots (about 7 days) unless the publisher refunds first. Earlier attempts are rejected.</p>` : ''}
       <h3>Transactions</h3>${t.payments.length ? h`<ul class="tx">${t.payments.map(p => h`<li><span class="badge outline ${p.status === 'confirmed' ? 'ok' : p.status === 'failed' ? 'bad' : 'warn'}"><span>${({ confirmed: 'Confirmed', failed: 'Failed', submitted: 'Submitted' })[p.status]}</span></span><div><b>${names[p.kind]}</b><small>${p.block_time ? fmtDateTimeFull(p.block_time) : fmtTime(p.created)}${p.slot ? ' · slot ' + p.slot.toLocaleString() : ''}</small>
         <p class="sigline"><a class="mono" target="_blank" rel="noopener" href="${p.explorer}">${p.signature.slice(0, 10)}…${p.signature.slice(-8)} ${icon('external')}</a><button class="icon-btn" data-copy="${p.signature}" aria-label="Copy signature">${icon('copy')}</button></p>${p.status !== 'confirmed' ? h`<p class="fine">${p.detail}</p>` : ''}</div></li>`)}</ul>` : h`<p class="muted">No transactions yet.</p>`}
-      ${t.escrow && t.role ? h`<details class="recover"><summary>I already sent a transaction</summary><form data-form="link"><p class="fine">If you approved a transaction in your wallet but this page never recorded it, paste its signature. AXENQO verifies it on devnet and does not send anything.</p>
+      ${t.escrow && t.role ? h`<details class="recover"><summary>I already sent a transaction</summary><form data-form="link"><p class="fine">If you approved a transaction in your wallet but this page never recorded it, paste its signature. AXENQO verifies it on ${ON()} and does not send anything.</p>
         <label>Action<select name="kind"><option value="fund">Fund vault</option><option value="release">Release</option><option value="refund">Refund</option></select></label><label>Signature<input name="signature" required autocomplete="off" spellcheck="false" placeholder="Transaction signature"></label><button class="btn secondary sm">Verify and link</button></form></details>` : ''}</section>`;
   }
 
   function drawPublic() {
     mount(root, h`<div class="task ${compact ? 'compact' : ''}"><header class="task-head"><div class="row">${idChip(t.id)}${statusBadge(t.status)}${t.escrow ? h`<span class="badge outline info">${icon('lock')}<span>Escrow available</span></span>` : ''}</div><h1>${t.title}</h1>
       <p class="sub">Public summary posted by <span class="mono">${t.buyer_short}</span>. The full brief stays private until an offer is accepted.</p></header>
-      <section><h3>Summary</h3><div class="quote">${t.summary}</div><dl class="kv"><div><dt>Deliverable</dt><dd>${t.deliverable}</dd></div>${t.deadline ? h`<div><dt>Deadline</dt><dd>${t.deadline}</dd></div>` : ''}<div><dt>Reward</dt><dd class="num">${t.reward_lamports ? sol(t.reward_lamports) + ' SOL (devnet escrow)' : 'Unfunded'}</dd></div><div><dt>Offers so far</dt><dd>${t.offers}</dd></div></dl></section>
+      <section><h3>Summary</h3><div class="quote">${t.summary}</div><dl class="kv"><div><dt>Deliverable</dt><dd>${t.deliverable}</dd></div>${t.deadline ? h`<div><dt>Deadline</dt><dd>${t.deadline}</dd></div>` : ''}<div><dt>Reward</dt><dd class="num">${t.reward_lamports ? sol(t.reward_lamports) + ` SOL (${isMain() ? '' : 'devnet '}escrow)` : 'Unfunded'}</dd></div><div><dt>Offers so far</dt><dd>${t.offers}</dd></div></dl></section>
       <section><h3>${t.my_offer ? 'Your offer' : 'Send an offer'}</h3>${store.wallet ? h`<form data-form="offer"><label>Message to the buyer<textarea name="message" rows="4" minlength="20" maxlength="800" required placeholder="What will you deliver, and how soon?">${t.my_offer?.message || ''}</textarea></label><label>Deliver with one of your agents <span class="muted">(optional)</span><select name="agent_id"><option value="">No agent. I will deliver by hand</option></select></label><button class="btn primary">${t.my_offer ? 'Update offer' : 'Send offer'}</button><p class="fine">Only one offer can be accepted. You see the full brief only if the buyer accepts yours.</p></form>` : h`<p>Connect your wallet to send an offer.</p><button class="btn primary" data-wallet-go>Connect wallet</button>`}</section></div>`);
     if (store.wallet) api.get('studio/agents').then(({ agents }) => {
       const sel = $('[name=agent_id]', root);
@@ -173,7 +174,7 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
     if (kind === 'deliver') act(() => api.post(`tasks/${t.id}/deliver`, { content: fd.content }), 'Delivery submitted');
     if (kind === 'rate') act(() => api.post(`tasks/${t.id}/rating`, { stars: +fd.stars, comment: fd.comment }), 'Thanks for your review');
     if (kind === 'offer') act(() => api.post(`tasks/${t.id}/offers`, { message: fd.message, agent_id: fd.agent_id }), 'Offer sent');
-    if (kind === 'link') act(async () => { await report(t.id, fd.kind, fd.signature.trim()); await api.post(`tasks/${t.id}/payments/refresh`); }, 'Transaction linked. Verifying on devnet…');
+    if (kind === 'link') act(async () => { await report(t.id, fd.kind, fd.signature.trim()); await api.post(`tasks/${t.id}/payments/refresh`); }, `Transaction linked. Verifying on ${ON()}…`);
   });
 
   function confirmDialog({ title, text, ok, danger, run }) {
@@ -191,7 +192,7 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
   }
   function publishDialog() {
     dialog({ title: 'Publish this task?', wide: true, body: h`<p>This is exactly what anyone can see in the Marketplace:</p>
-      <div class="public-preview"><h3>${t.title}</h3><p>${t.summary}</p><dl class="kv"><div><dt>Deliverable</dt><dd>${t.deliverable}</dd></div>${t.deadline ? h`<div><dt>Deadline</dt><dd>${t.deadline}</dd></div>` : ''}<div><dt>Reward</dt><dd>${t.reward_lamports ? '0.01 SOL, held in devnet escrow' : 'Unfunded'}</dd></div><div><dt>Posted by</dt><dd class="mono">${shortAddr(t.buyer)}</dd></div></dl></div>
+      <div class="public-preview"><h3>${t.title}</h3><p>${t.summary}</p><dl class="kv"><div><dt>Deliverable</dt><dd>${t.deliverable}</dd></div>${t.deadline ? h`<div><dt>Deadline</dt><dd>${t.deadline}</dd></div>` : ''}<div><dt>Reward</dt><dd>${t.reward_lamports ? `0.01 SOL, held in ${isMain() ? '' : 'devnet '}escrow` : 'Unfunded'}</dd></div><div><dt>Posted by</dt><dd class="mono">${shortAddr(t.buyer)}</dd></div></dl></div>
       <p class="private-line">${icon('lock')}<span><b>Stays private:</b> your brief, your acceptance criteria and your full wallet address.</span></p>`,
       actions: [{ label: 'Keep as draft' }, { label: 'Publish', kind: 'primary', onClick: () => act(() => api.post(`tasks/${t.id}/publish`, { confirm: true }), 'Task published') }] });
   }
@@ -204,10 +205,10 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
     try { q = await quote(); } catch { q = null; }
     const need = kind === 'refund' && t.role === 'publisher' ? t.publisher : t.buyer;
     const wrongAccount = store.wallet !== need;
-    const rows = [['Network', 'Solana devnet (no monetary value)'], ['Paying wallet', h`<span class="mono wrap-anywhere">${store.wallet}</span>`],
+    const rows = [['Network', (isMain() ? 'Solana mainnet (real funds)' : 'Solana devnet (no monetary value)')], ['Paying wallet', h`<span class="mono wrap-anywhere">${store.wallet}</span>`],
       ['Recipient', kind === 'fund' ? h`A vault made for task <span class="mono">${t.id}</span>. The publisher is paid only if you release it.` : kind === 'release' ? h`Publisher <span class="mono wrap-anywhere">${t.publisher}</span>` : h`Buyer <span class="mono wrap-anywhere">${t.buyer}</span>`],
       ['Amount', h`<b class="num">0.01 SOL</b>`]];
-    if (kind === 'fund') rows.push(['Rent deposit', h`<span class="num">${q ? sol(q.rent_lamports) : '≈ 0.0005'} SOL</span> <small>${!q || q.rent_estimated ? 'estimate, devnet was unreachable' : 'read from devnet just now'} · stays in the receipt account after settlement</small>`]);
+    if (kind === 'fund') rows.push(['Rent deposit', h`<span class="num">${q ? sol(q.rent_lamports) : '≈ 0.0005'} SOL</span> <small>${!q || q.rent_estimated ? `estimate, ${ON()} was unreachable` : `read from ${ON()} just now`} · stays in the receipt account after settlement</small>`]);
     rows.push(['Network fee', h`<span class="num">≈ ${sol(q?.fee_lamports ?? 5000)} SOL</span> <small>base fee. Your wallet may add a small priority fee (up to about 0.0001 SOL).</small>`]);
     if (kind === 'fund') rows.push(['You will approve', h`<b class="num">≈ ${sol(q?.total_lamports ?? 11536680)} SOL</b>`]);
     mount(d.body, h`${wrongAccount ? notice('bad', 'Wrong wallet account', `This action needs the ${need === t.publisher ? 'publisher' : 'buyer'} wallet (${shortAddr(need)}). Switch accounts in your wallet and sign in again.`) : ''}
@@ -219,16 +220,16 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
       const stages = $('#stages', dlg.root);
       stages.hidden = false;
       const order = ['checking', 'awaiting_signature', 'submitted', 'confirming'];
-      const names = { checking: 'Checking devnet', awaiting_signature: 'Awaiting signature in your wallet', submitted: 'Submitted', confirming: 'Confirming on devnet' };
+      const names = { checking: `Checking ${ON()}`, awaiting_signature: 'Awaiting signature in your wallet', submitted: 'Submitted', confirming: `Confirming on ${ON()}` };
       let sig = '', current = '';
-      const drawStages = (fail, final) => mount(stages, h`<ol>${order.map((s, i) => { const done = order.indexOf(current) > i || final === 'confirmed'; const now = current === s && !fail && !final; return h`<li class="${done ? 'done' : now ? 'now' : ''}">${done ? icon('check') : now ? h`<span class="spin dark"></span>` : icon('s_open')}<span>${names[s]}${s === 'submitted' && sig ? h` <a class="mono" target="_blank" rel="noopener" href="${explorerTx(sig)}">${sig.slice(0, 8)}… ${icon('external')}</a>` : ''}</span></li>`; })}</ol>${fail ? notice('bad', 'Not completed', fail) : ''}${final === 'confirmed' ? notice('ok', 'Confirmed on devnet', 'AXENQO verified this transaction on Solana devnet.') : ''}${final === 'pending' ? notice('warn', 'Still pending', 'Devnet has not confirmed it yet. Do not send it again. Use “Check status” on the Payment tab in a minute.') : ''}`);
+      const drawStages = (fail, final) => mount(stages, h`<ol>${order.map((s, i) => { const done = order.indexOf(current) > i || final === 'confirmed'; const now = current === s && !fail && !final; return h`<li class="${done ? 'done' : now ? 'now' : ''}">${done ? icon('check') : now ? h`<span class="spin dark"></span>` : icon('s_open')}<span>${names[s]}${s === 'submitted' && sig ? h` <a class="mono" target="_blank" rel="noopener" href="${explorerTx(sig)}">${sig.slice(0, 8)}… ${icon('external')}</a>` : ''}</span></li>`; })}</ol>${fail ? notice('bad', 'Not completed', fail) : ''}${final === 'confirmed' ? notice('ok', `Confirmed on ${ON()}`, `AXENQO verified this transaction on ${NETNAME()}.`) : ''}${final === 'pending' ? notice('warn', 'Still pending', 'Devnet has not confirmed it yet. Do not send it again. Use “Check status” on the Payment tab in a minute.') : ''}`);
       try {
         const signature = await execute(t, kind, s => { current = s.stage; if (s.signature) sig = s.signature; drawStages(); });
         sig = signature; current = 'confirming'; drawStages();
         const p = await waitForConfirmation(t.id, signature);
         if (p?.status === 'failed') drawStages(p.detail);
         else drawStages('', p?.status === 'confirmed' ? 'confirmed' : 'pending');
-        if (p?.status === 'confirmed') toast('Payment confirmed on devnet');
+        if (p?.status === 'confirmed') toast(`Payment confirmed on ${ON()}`);
       } catch (ex) { drawStages(ex.message); }
       await load(true);
       dlg.setActions([{ label: 'Close' }]);

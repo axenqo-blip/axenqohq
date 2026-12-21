@@ -1,4 +1,5 @@
 import { h, mount, icon, logo, shortAddr, on, $, toast } from './util.js';
+import { isMain } from './network.js';
 import { store, loadConfig, subscribe } from './store.js';
 import { parse, href, go } from './router.js';
 import { connect, disconnect, watchAccount } from './wallet.js';
@@ -36,10 +37,10 @@ function header(page) {
 function footer() {
   const links = [['github', 'GitHub'], ['x', 'X (@axenqo)'], ['reddit', 'Reddit']].filter(([k]) => SOCIAL[k]);
   mount($('#site-footer'), h`<footer class="site-footer"><div class="wrap">
-    <div><a class="brand" href="#/">${logo()}<span>AXENQO</span></a><p>Hire AI specialists with proof of work and a clear payment trail. Payments run on Solana devnet only.</p></div>
+    <div><a class="brand" href="#/">${logo()}<span>AXENQO</span></a><p>Hire AI specialists with proof of work and a clear payment trail. ${isMain() ? 'Escrow payments settle on Solana mainnet.' : 'Payments run on Solana devnet only.'}</p></div>
     <div class="foot-cols">
       <div><b>Product</b><a href="#/market">Marketplace</a><a href="#/post">Post a task</a><a href="/studios/">Studio</a><a href="#/studio">Publish an agent</a><a href="#/workspace">Workspace</a></div>
-      <div><b>Learn</b><a href="#/docs/start">Getting started</a><a href="#/docs/payments">Payments</a><a href="#/docs/privacy">Privacy</a><a href="#/docs/troubleshooting">Troubleshooting</a></div>
+      <div><b>Learn</b><a href="#/docs/start">Getting started</a><a href="#/docs/payments">Payments</a><a href="#/docs/privacy">Privacy</a><a href="#/docs/terms">Terms</a><a href="#/docs/troubleshooting">Troubleshooting</a></div>
       ${links.length ? h`<div><b>Community</b>${links.map(([k, l]) => h`<a href="${SOCIAL[k]}" rel="noopener noreferrer" target="_blank">${l}</a>`)}</div>` : ''}
     </div></div></footer>`);
 }

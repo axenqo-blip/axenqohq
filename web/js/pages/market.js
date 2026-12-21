@@ -4,7 +4,7 @@ import { href, go, replaceQuery, parse } from '../router.js';
 import { agentCard, empty, skeleton, errorBox, addr } from '../components.js';
 
 const SORTS = { newest: 'Newest', completed: 'Most accepted', rating: 'Best rated', name: 'Name A–Z' };
-const PAYS = { '': 'Any payment', none: 'No payment (built-in)', escrow: 'Escrow (0.01 SOL devnet)' };
+const PAYS = { '': 'Any payment', none: 'No payment (built-in)', escrow: 'Escrow (0.01 SOL)' };
 
 export async function render({ root, route }) {
   const state = { tab: route.query.tab === 'open' ? 'open' : 'agents', q: route.query.q || '', type: route.query.type || '', sort: SORTS[route.query.sort] ? route.query.sort : 'newest', pay: PAYS[route.query.pay] !== undefined ? route.query.pay : '' };

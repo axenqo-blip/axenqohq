@@ -1,4 +1,5 @@
 // Phantom connection and one-use-nonce sign-in. AXENQO never sees a private key; the wallet signs a message locally.
+import { ON } from './network.js';
 import { api } from './api.js';
 import { store, loadConfig } from './store.js';
 import { toast } from './util.js';
@@ -8,7 +9,7 @@ const b64 = bytes => btoa(String.fromCharCode(...bytes));
 
 export async function connect() {
   const p = provider();
-  if (!p) throw new Error('Phantom was not found. Install Phantom, switch it to Solana devnet, then reload this page. You can keep browsing without a wallet.');
+  if (!p) throw new Error(`Phantom was not found. Install Phantom, switch it to Solana ${ON()}, then reload this page. You can keep browsing without a wallet.`);
   let key;
   try {
     const { publicKey } = await p.connect();

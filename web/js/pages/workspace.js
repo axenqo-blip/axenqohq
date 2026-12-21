@@ -1,4 +1,5 @@
 import { h, mount, icon, logo, on, $, $$, dialog, toast, ago, sol, shortAddr, debounce, plural, fmtDateTimeFull } from '../util.js';
+import { NETNAME } from '../network.js';
 import { api } from '../api.js';
 import { store } from '../store.js';
 import { href, go, parse } from '../router.js';
@@ -35,7 +36,7 @@ export async function render({ root, route }) {
   function drawSide() {
     const c = counts();
     mount($('#side', root), h`<div class="side-top"><a class="brand sm" href="#/" aria-label="AXENQO home">${logo()}<span>AXENQO</span></a><button class="icon-btn hide-mobile" data-act="collapse" aria-label="${collapsed ? 'Expand sidebar' : 'Collapse sidebar'}" aria-pressed="${collapsed}">${icon('panel')}</button></div>
-      <div class="side-who"><span class="avatar" aria-hidden="true">${store.wallet[0]}</span><span class="who-text"><b class="mono">${shortAddr(store.wallet)}</b><small>Solana devnet</small></span></div>
+      <div class="side-who"><span class="avatar" aria-hidden="true">${store.wallet[0]}</span><span class="who-text"><b class="mono">${shortAddr(store.wallet)}</b><small>${NETNAME()}</small></span></div>
       <nav aria-label="Views"><ul>${VIEWS.map(([k, l, i]) => h`<li><a href="${href('/workspace/' + k)}" class="${view === k && !filters._saved ? 'on' : ''}" ${view === k ? 'aria-current="page"' : ''} title="${l}">${icon(i)}<span class="lbl">${l}</span>${(c[k] ?? 0) ? h`<span class="cnt">${c[k]}</span>` : ''}</a></li>`)}</ul></nav>
       <div class="side-group"><div class="side-label"><span class="lbl">Saved views</span><button class="icon-btn" data-act="save-view" aria-label="Save current view" title="Save current view">${icon('plus')}</button></div>
         <ul>${(data?.views || []).map(v => h`<li class="saved"><a href="${savedHref(v)}" title="${v.name}">${icon('bookmark')}<span class="lbl">${v.name}</span></a><button class="icon-btn lbl" data-del-view="${v.id}" aria-label="Delete view ${v.name}">${icon('x')}</button></li>`)}${data?.views?.length ? '' : h`<li class="side-empty lbl">Filter the list, then save it here.</li>`}</ul></div>

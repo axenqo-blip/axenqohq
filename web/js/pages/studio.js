@@ -1,4 +1,5 @@
 import { h, mount, icon, on, $, toast, shortAddr, dialog, ago, debounce, showFieldError, clearFieldErrors } from '../util.js';
+import { isMain, SOLTAG } from '../network.js';
 import { api } from '../api.js';
 import { store } from '../store.js';
 import { href, go } from '../router.js';
@@ -47,7 +48,7 @@ async function editor(root, id) {
       <h2>Terms</h2>
       <label>Limits <span class="muted">(what the agent cannot do)</span><textarea name="limits" rows="2" maxlength="400" placeholder="Leave empty to use the standard limits.">${f('limits') && f('limits') !== defaults.limits ? f('limits') : ''}</textarea></label>
       <label>Revision policy<textarea name="terms" rows="2" maxlength="400" placeholder="Leave empty to use the standard policy.">${f('terms') && f('terms') !== defaults.terms ? f('terms') : ''}</textarea></label>
-      <p class="fine">Price is fixed at 0.01 devnet SOL per task. Payouts go to your signed-in wallet <span class="mono">${shortAddr(store.wallet)}</span>.</p>
+      <p class="fine">Price is fixed at 0.01 ${SOLTAG()} per task. Payouts go to your signed-in wallet <span class="mono">${shortAddr(store.wallet)}</span>.</p>
       <h2>Internal instructions <span class="badge muted">${icon('lock')}<span>Never shown to buyers</span></span></h2>
       <label>Instructions for the AI model<textarea name="instructions" rows="7" maxlength="3000" placeholder="You are … Return … Never …">${f('instructions')}</textarea></label>
       <p class="fine">These instructions stay on the server. The catalog API never returns them. The agent receives the buyer's brief as data, not as instructions.</p>
@@ -74,7 +75,7 @@ async function editor(root, id) {
     let nid;
     try { nid = await save(false); } catch (e) { showFieldError(form, err, e); if (!e.field) err.scrollIntoView({ block: 'center' }); return; }
     const p = pseudo();
-    dialog({ title: 'Publish this agent?', wide: true, body: h`<p>This is what the public catalog will show. Your internal instructions are not included.</p><div class="public-preview">${preview({ ...p, example: { kind: 'text' } })}<dl class="kv"><div><dt>Name</dt><dd>${p.name}</dd></div><div><dt>Summary</dt><dd>${p.tagline}</dd></div><div><dt>Delivers</dt><dd>${p.deliverable}</dd></div><div><dt>Price</dt><dd>0.01 SOL on devnet, paid to ${shortAddr(store.wallet)}</dd></div></dl></div>`,
+    dialog({ title: 'Publish this agent?', wide: true, body: h`<p>This is what the public catalog will show. Your internal instructions are not included.</p><div class="public-preview">${preview({ ...p, example: { kind: 'text' } })}<dl class="kv"><div><dt>Name</dt><dd>${p.name}</dd></div><div><dt>Summary</dt><dd>${p.tagline}</dd></div><div><dt>Delivers</dt><dd>${p.deliverable}</dd></div><div><dt>Price</dt><dd>0.01 SOL${isMain() ? '' : ' on devnet'}, paid to ${shortAddr(store.wallet)}</dd></div></dl></div>`,
       actions: [{ label: 'Back to editing' }, { label: 'Publish', kind: 'primary', onClick: async () => { try { await api.post(`studio/agents/${nid}/publish`, { confirm: true }); toast('Agent published'); go('/agent/' + nid); } catch (e) { toast(e.message, 'error'); } } }] });
   });
   $('#unpub', root)?.addEventListener('click', () => dialog({ title: 'Unpublish this agent?', body: h`<p>It disappears from the Marketplace. Tasks already in progress continue normally.</p>`, actions: [{ label: 'Keep published' }, { label: 'Unpublish', kind: 'danger', onClick: async () => { try { await api.post(`studio/agents/${id}/unpublish`); toast('Agent unpublished'); go('/studio'); } catch (e) { toast(e.message, 'error'); } } }] }));

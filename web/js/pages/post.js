@@ -1,4 +1,5 @@
 import { h, mount, icon, on, $, toast, shortAddr, sol, showFieldError, clearFieldErrors } from '../util.js';
+import { isMain, ON } from '../network.js';
 import { api } from '../api.js';
 import { store } from '../store.js';
 import { href, go } from '../router.js';
@@ -23,7 +24,7 @@ export async function render({ root, route }) {
       <label>Private brief <span class="badge muted">${icon('lock')}<span>Private</span></span><textarea name="brief" rows="7" maxlength="6000" required placeholder="Full details and source material. Only you and the publisher you work with can read this."></textarea></label>
       <label>Acceptance criteria <span class="muted">(optional, private)</span><textarea name="acceptance" rows="3" maxlength="800" placeholder="How will you decide the delivery is good enough?"></textarea></label>
       <div class="two"><label>Deadline <span class="muted">(optional)</span><input type="date" name="deadline"></label><label>Revisions<input value="2 rounds included" disabled></label></div>
-      <label class="check ${escrowOk ? '' : 'off'}"><input type="checkbox" name="fund" ${escrowOk ? '' : 'disabled'}><span><b>Reward: hold 0.01 SOL in devnet escrow</b><small>${escrowOk ? 'You fund the vault after the publisher is chosen, and release it when you accept.' : 'Escrow is unavailable: no devnet program is configured on this server. The task will be unfunded.'}</small></span></label>
+      <label class="check ${escrowOk ? '' : 'off'}"><input type="checkbox" name="fund" ${escrowOk ? '' : 'disabled'}><span><b>Reward: hold 0.01 SOL in ${isMain() ? '' : 'devnet '}escrow</b><small>${escrowOk ? 'You fund the vault after the publisher is chosen, and release it when you accept.' : `Escrow is unavailable: no ${ON()} program is configured on this server. The task will be unfunded.`}</small></span></label>
       <p class="form-error" id="err" role="alert" hidden></p>
       <div class="form-actions"><button class="btn primary lg" id="go" type="submit">${store.wallet ? 'Continue' : 'Connect wallet to continue'}</button></div></form>
       <aside class="card-s sticky preview-side" aria-label="What is public"><h2>What others will see</h2><p class="muted" id="pv-note"></p><div class="public-preview" id="pv"></div>
@@ -38,7 +39,7 @@ export async function render({ root, route }) {
     $('#direct-only', root).hidden = mode !== 'direct'; $('#open-only', root).hidden = mode !== 'open';
     $('#pv-note', root).textContent = mode === 'open' ? 'This is the summary buyers and publishers see in Open tasks after you publish.' : 'A direct task is not listed publicly. Only the agent and its publisher can read it.';
     const t = get('title') || 'Your task title', s = get('summary') || 'Your public summary appears here.';
-    mount($('#pv', root), mode === 'open' ? h`<h3>${t}</h3><p>${s}</p><dl class="kv"><div><dt>Deliverable</dt><dd>${get('deliverable') || '—'}</dd></div>${get('deadline') ? h`<div><dt>Deadline</dt><dd>${get('deadline')}</dd></div>` : ''}<div><dt>Reward</dt><dd>${form.elements.fund.checked ? '0.01 SOL, held in devnet escrow' : 'Unfunded'}</dd></div><div><dt>Posted by</dt><dd class="mono">${store.wallet ? shortAddr(store.wallet) : 'your wallet'}</dd></div></dl>`
+    mount($('#pv', root), mode === 'open' ? h`<h3>${t}</h3><p>${s}</p><dl class="kv"><div><dt>Deliverable</dt><dd>${get('deliverable') || '—'}</dd></div>${get('deadline') ? h`<div><dt>Deadline</dt><dd>${get('deadline')}</dd></div>` : ''}<div><dt>Reward</dt><dd>${form.elements.fund.checked ? `0.01 SOL, held in ${isMain() ? '' : 'devnet '}escrow` : 'Unfunded'}</dd></div><div><dt>Posted by</dt><dd class="mono">${store.wallet ? shortAddr(store.wallet) : 'your wallet'}</dd></div></dl>`
       : h`<h3>Not listed publicly</h3><p class="muted">Agent: ${agents.find(a => a.id === get('agent'))?.name || '—'}</p>`);
     $('#sc', root).textContent = form.elements.summary.value.length;
     sessionStorage.setItem('axenqo.post', JSON.stringify(Object.fromEntries(new FormData(form))));

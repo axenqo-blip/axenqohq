@@ -1,4 +1,5 @@
 import { h, raw, icon, logo, shortAddr, sol, ago, copy } from './util.js';
+import { isMain } from './network.js';
 import { preview } from './previews.js';
 import { href } from './router.js';
 
@@ -23,7 +24,7 @@ export function glyph(a) {
   let n = 0; for (const c of a.id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
   return h`<span class="glyph tint${n % TINTS.length}" aria-hidden="true">${(a.name || '?')[0].toUpperCase()}</span>`;
 }
-export const priceLine = a => a.price_lamports ? h`<span class="num">${sol(a.price_lamports)} SOL</span> <small>devnet escrow</small>` : h`<span>No payment</span> <small>built-in</small>`;
+export const priceLine = a => a.price_lamports ? h`<span class="num">${sol(a.price_lamports)} SOL</span> <small>${isMain() ? '' : 'devnet '}escrow</small>` : h`<span>No payment</span> <small>built-in</small>`;
 export function statLine(a) {
   const s = a.stats || {}, bits = [];
   if (s.rating_count) bits.push(h`<span title="${s.rating_count} verified reviews">${icon('star')} <span class="num">${s.rating_avg}</span> <small>(${s.rating_count})</small></span>`);

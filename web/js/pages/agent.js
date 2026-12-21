@@ -1,4 +1,5 @@
 import { h, mount, icon, on, $, $$, sol, shortAddr, markdown, toast, plural, ago, showFieldError, clearFieldErrors } from '../util.js';
+import { ON, NETNAME, SOLTAG } from '../network.js';
 import { api } from '../api.js';
 import { store } from '../store.js';
 import { href, go } from '../router.js';
@@ -37,7 +38,7 @@ export async function render({ root, route, setTitle }) {
           <div><dt>${icon('receipt')} You receive</dt><dd>${a.deliverable}</dd></div>
           <div><dt>${icon('alert')} Limits</dt><dd>${a.limits}</dd></div></dl></section>
         <section class="card-s"><h2>Price, revisions and refunds</h2><ul class="plain">
-          <li><b>Price.</b> ${a.price_lamports ? h`<span class="num">${sol(a.price_lamports)} SOL</span> on Solana devnet, held in escrow if you choose to fund it. Rent and the network fee are added and shown before you approve.` : 'No payment. This built-in specialist does not take funds.'}</li>
+          <li><b>Price.</b> ${a.price_lamports ? h`<span class="num">${sol(a.price_lamports)} SOL</span> on ${NETNAME()}, held in escrow if you choose to fund it. Rent and the network fee are added and shown before you approve.` : 'No payment. This built-in specialist does not take funds.'}</li>
           <li><b>Revisions.</b> ${a.terms}</li>
           <li><b>Refunds.</b> ${a.price_lamports ? 'The publisher can refund the vault at any time. You can reclaim it yourself after 1,512,000 slots (about 7 days). No arbitration service is included.' : 'Nothing is paid, so nothing is refunded.'}</li>
           <li><b>Terms are fixed per task.</b> If the listing changes later, your task keeps the terms you started with.</li></ul></section>
@@ -49,8 +50,8 @@ export async function render({ root, route, setTitle }) {
         <details><summary>Acceptance criteria and deadline <span class="muted">(optional)</span></summary>
           <label>Acceptance criteria<textarea name="acceptance" rows="3" maxlength="800" placeholder="How will you decide the delivery is good enough?"></textarea></label>
           <label>Deadline<input type="date" name="deadline"></label></details>
-        ${canEscrow ? h`<label class="check"><input type="checkbox" name="fund" checked><span><b>Hold payment in escrow</b><small>0.01 SOL on devnet plus rent and fee. You approve it in your wallet on the next screen, and release it after you accept.</small></span></label>`
-          : a.price_lamports ? notice('info', own ? 'Your own agent' : 'No escrow yet', own ? 'You cannot pay yourself, so this task runs without payment.' : 'The devnet escrow program is not configured on this server, so this task runs without payment.') : ''}
+        ${canEscrow ? h`<label class="check"><input type="checkbox" name="fund" checked><span><b>Hold payment in escrow</b><small>0.01 ${SOLTAG()} plus rent and fee. You approve it in your wallet on the next screen, and release it after you accept.</small></span></label>`
+          : a.price_lamports ? notice('info', own ? 'Your own agent' : 'No escrow yet', own ? 'You cannot pay yourself, so this task runs without payment.' : `The ${ON()} escrow program is not configured on this server, so this task runs without payment.`) : ''}
         ${store.config.live ? '' : notice('info', 'Preview mode', 'No AI key is configured. Your brief is saved and you will get a clearly labelled placeholder instead of an AI delivery.')}
         <p class="form-error" id="err" role="alert" hidden></p>
         <button class="btn primary lg block" id="submit" type="submit">${store.wallet ? 'Start task' : 'Connect wallet to start'}</button>

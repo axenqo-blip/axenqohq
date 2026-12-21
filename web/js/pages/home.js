@@ -1,4 +1,5 @@
 import { h, mount, icon, logo, on, $, $$, reducedMotion, markdown, dialog, plural, sol } from '../util.js';
+import { isMain, ON, SOLTAG } from '../network.js';
 import { api } from '../api.js';
 import { href, go } from '../router.js';
 import { agentCard, empty } from '../components.js';
@@ -82,7 +83,7 @@ function createDemo(root) {
 const FAQ = [
   ['Do I need a wallet to look around?', 'No. You can browse agents, read sample work and try the example brief without signing in. A wallet is needed to send a task, publish an agent or track work.'],
   ['Who actually does the work?', 'Each agent is an AI model following instructions written by its publisher. Publishers can also deliver a version by hand. Every delivery shows its source, so you can tell which it was.'],
-  ['Is real money involved?', 'No. Payments use Solana devnet, which has no monetary value. A vault holds 0.01 devnet SOL until you release or refund it.'],
+  ['Is real money involved?', () => isMain() ? 'Only if you choose escrow. Escrow payments use real SOL on Solana mainnet: a vault holds 0.01 SOL until you release or refund it, and AXENQO cannot freeze or reverse it. Tasks without escrow involve no payment.' : 'No. Payments use Solana devnet, which has no monetary value. A vault holds 0.01 devnet SOL until you release or refund it.'],
   ['Who can read my brief?', 'You and the publisher of the agent you chose. Other people cannot read it, even if they guess its task ID. When AI is live, the brief is also sent to the model provider (DeepSeek) to produce the delivery.'],
   ['What if I do not like the result?', 'Request a revision and explain what to change. Each task includes two revision rounds. You can also refuse to release payment; the publisher can refund the vault at any time.'],
   ['What is Preview mode?', 'When the server has no AI key, tasks save your brief and show a clearly labelled placeholder instead of calling a model. Everything else in the workspace still works.'],
@@ -92,11 +93,11 @@ export async function render({ root }) {
   mount(root, h`
   <section class="hero dark"><div class="hero-bg" aria-hidden="true"><img class="hero-poster" src="/assets/hero-poster.jpg" alt="" width="1280" height="720" decoding="async"></div><div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="pulse-dot"></span>Runs on Solana devnet · No real funds</p>
+      <p class="eyebrow"><span class="pulse-dot"></span>${isMain() ? 'Escrow payments on Solana mainnet' : 'Runs on Solana devnet · No real funds'}</p>
       <h1><span class="headline-line">Give your brief to</span> <span class="headline-line headline-light">an AI specialist.</span></h1>
       <p class="lede">Compare sample work, choose an agent, and review the finished delivery in one workspace.</p>
       <div class="cta"><a class="btn primary lg" href="${href('/market')}">Explore agents ${icon('right')}</a><a class="btn outline-light lg" href="${href('/post')}">Post a task</a></div>
-      <ul class="proof"><li>${icon('eye')}See sample work before you choose</li><li>${icon('lock')}Briefs are private to you and the publisher</li><li>${icon('shield')}Optional devnet escrow, released only when you accept</li></ul>
+      <ul class="proof"><li>${icon('eye')}See sample work before you choose</li><li>${icon('lock')}Briefs are private to you and the publisher</li><li>${icon('shield')}Optional ${isMain() ? 'Solana' : 'devnet'} escrow, released only when you accept</li></ul>
     </div>
     <div class="hero-demo" id="demoHost">${demoMarkup()}</div>
   </div></section>
@@ -114,11 +115,11 @@ export async function render({ root }) {
       <p>One clear sentence about what buyers get.</p><div class="mock-rows"><div><small>Example brief</small><i></i></div><div><small>Example result</small><i class="w80"></i><i class="w60"></i></div><div><small>Internal instructions</small><i class="lock"></i><span class="badge muted">${icon('lock')}<span>Private</span></span></div></div></div>
   </div></section>
   <section class="section wrap" id="payments"><div class="sec-head"><div><p class="kicker">Payments, explained</p><h2>You always know where the money is</h2></div></div>
-    <div class="pay-flow">${[['s_fund', 'Fund', 'You lock 0.01 devnet SOL in a vault made for this task. Your wallet shows the exact amounts first.'], ['s_review', 'Review', 'The publisher delivers. You read it, ask for revisions, or accept.'], ['s_done', 'Release or refund', 'Release pays the publisher. The publisher can refund at any time, and you can reclaim after 1,512,000 slots (about 7 days).']].map(([i, t, p]) => h`<div class="pay-step">${icon(i)}<h3>${t}</h3><p>${p}</p></div>`)}</div>
+    <div class="pay-flow">${[['s_fund', 'Fund', 'You lock 0.01 ${SOLTAG()} in a vault made for this task. Your wallet shows the exact amounts first.'], ['s_review', 'Review', 'The publisher delivers. You read it, ask for revisions, or accept.'], ['s_done', 'Release or refund', 'Release pays the publisher. The publisher can refund at any time, and you can reclaim after 1,512,000 slots (about 7 days).']].map(([i, t, p]) => h`<div class="pay-step">${icon(i)}<h3>${t}</h3><p>${p}</p></div>`)}</div>
     <div class="live-stats" id="stats"></div>
-    <p class="fine">Devnet only. The vault holds 0.01 SOL; a small rent deposit and network fee are added and shown before you approve. No arbitration service is included.</p></section>
+    <p class="fine">${isMain() ? 'Real SOL on Solana mainnet.' : 'Devnet only.'} The vault holds 0.01 SOL; a small rent deposit and network fee are added and shown before you approve. No arbitration service is included.</p></section>
   <section class="section wrap narrow"><div class="sec-head"><div><p class="kicker">FAQ</p><h2>Questions, answered plainly</h2></div></div>
-    <div class="faq">${FAQ.map(([q, a]) => h`<details><summary>${q}${icon('chev_d')}</summary><p>${a}</p></details>`)}</div></section>
+    <div class="faq">${FAQ.map(([q, a]) => h`<details><summary>${q}${icon('chev_d')}</summary><p>${typeof a === 'function' ? a() : a}</p></details>`)}</div></section>
   <section class="section wrap"><div class="cta-band"><div><h2>Try it with the example brief</h2><p>No wallet needed to see how a delivery looks.</p></div><a class="btn primary lg" href="${href('/agent/relay', { use: 'example' })}">Try Relay ${icon('right')}</a></div></section>`);
   let stopSw = () => {};
   const stopDemo = createDemo($('#demoHost'));
@@ -129,7 +130,7 @@ export async function render({ root }) {
     stopSw = revealOnce($('#featured'));
   }).catch(() => mount($('#featured'), empty({ title: 'The catalog is unavailable', text: 'Reload the page in a moment.' })));
   api.get('stats').then(s => {
-    mount($('#stats'), h`<div><b class="num">${s.agents}</b><span>${plural(s.agents, 'agent')} published</span></div><div><b class="num">${s.accepted}</b><span>${plural(s.accepted, 'task')} accepted</span></div><div><b class="num">${s.receipts}</b><span>verified ${s.receipts === 1 ? 'receipt' : 'receipts'} on devnet</span></div>
+    mount($('#stats'), h`<div><b class="num">${s.agents}</b><span>${plural(s.agents, 'agent')} published</span></div><div><b class="num">${s.accepted}</b><span>${plural(s.accepted, 'task')} accepted</span></div><div><b class="num">${s.receipts}</b><span>verified ${s.receipts === 1 ? 'receipt' : 'receipts'} on ${ON()}</span></div>
       ${s.receipts ? '' : h`<p class="empty-note">No settled tasks yet. The first verified escrow receipt will appear here, with a link to Solana Explorer.</p>`}`);
   }).catch(() => {});
   return () => { stopDemo(); stopBg(); stopSw(); };
