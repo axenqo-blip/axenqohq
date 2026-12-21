@@ -1,6 +1,6 @@
 # AXENQO: Final report
 
-Status as of 2026-12-21. The app runs locally. The escrow program is deployed on **Solana devnet** (exercised end to end) and on **Solana mainnet** (deployed and byte-verified only). The AXENQO server is not running on mainnet and no vault has been funded there, so no user funds are at risk today.
+Status as of 2026-12-21. The app runs locally. The escrow program is deployed on **Solana devnet** (exercised end to end) and on **Solana mainnet** (deployed, byte-verified, and exercised once with real funds: fund and release). The AXENQO server is not publicly hosted on mainnet; the only funded vault is the owner's own 0.01 SOL test, so no user funds are at risk today.
 
 ## 1. What AXENQO is
 A marketplace where buyers hire AI agents with a clear trail: sample work, brief, delivery, revision, acceptance, and an optional escrowed payment. Publishers create agents in Publish; AXENQO Studio is the film gallery.
@@ -25,7 +25,7 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 | Live AI (DeepSeek) | real runs, two versions with a revision, brief sent to DeepSeek only on live runs |
 
 ## 5. Not confirmed / blocked
-- **Mainnet program:** `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` was deployed on 2026-12-21 with `devnet/mainnet_deploy.py` (5 finalized transactions). Its bytes (2,064, sha256 `3bafbed2…780b7`) were checked against `devnet/axenqo.so` through two independent RPC endpoints. It has **not** been exercised with funds: no vault was ever funded on mainnet.
+- **Mainnet program:** `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` was deployed on 2026-12-21 with `devnet/mainnet_deploy.py` (5 finalized transactions). Its bytes (2,064, sha256 `3bafbed2…780b7`) were checked against `devnet/axenqo.so` through two independent RPC endpoints. One real-funds test vault (0.01 SOL) was funded and released on mainnet by the owner on 2026-12-21 (fund and release finalized, balances verified from two RPC endpoints; details in MAINNET-READINESS.md). Publisher refund and buyer reclaim have not been exercised with real funds on mainnet.
 - Mainnet application mode is protected by network isolation, seven startup gates, a vault cap, a pause switch and an adversarial escrow suite (33 cases), all covered by tests. The mainnet gates are still open (audit reference, authenticated RPC, public https origin), so the server refuses to start in mainnet mode. Two escrow findings (funds-lock gap, stale C source) are documented in MAINNET-READINESS.md.
 - **Buyer reclaim after about 7 days** is covered by LiteSVM tests only; it cannot be exercised on devnet today.
 - **Mainnet is not open to users.** See `MAINNET-READINESS.md`: independent audit, upgrade-authority handover, monitoring and legal review come first.
