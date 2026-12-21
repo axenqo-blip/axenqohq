@@ -21,7 +21,7 @@ Tests:
 |---|---|
 | Browsing, Studio, tasks, reviews, revisions, open tasks and offers | Works locally, covered by tests |
 | AI delivery | Needs `DEEPSEEK_API_KEY`. Without it, tasks run in Preview mode (brief saved, no AI call) |
-| Escrow | Verified on Solana devnet with two test wallets. Program `3tVoNXvx59T3ozkZYQTXvMeur6tQYAmYqtfs1FgzVgDs` (sBPF v3, upgrade authority is a test wallet). Confirmed on-chain through the app and the deploy tool: fund, release, publisher refund. A refund closes the task. Buyer reclaim after 1,512,000 slots is covered by LiteSVM tests only. The program is **not audited** and is **devnet only** |
+| Escrow | Verified on Solana devnet with two test wallets. Program `EHpHzLhxDBacESmLWCi7Wprm3VWM28mx2N4gwT9YK1Uo` (sBPF v3 with the rent fix, upgrade authority is a test wallet). Confirmed on-chain with the deploy tool: fund, release, seller refund. The earlier program `3tVoNXvx59T3ozkZYQTXvMeur6tQYAmYqtfs1FgzVgDs` (previous binary, kept for history) was confirmed through the app: fund, release, publisher refund. A refund closes the task. Buyer reclaim after 1,512,000 slots is covered by LiteSVM tests only. The program is **not audited** and is **devnet only** |
 | Social links | Hidden until you fill `SOCIAL` in `web/js/components.js` |
 
 ## DeepSeek setup

@@ -17,7 +17,8 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 ## 4. Confirmed on Solana devnet (checked by RPC, not only the UI)
 | Item | Evidence |
 |---|---|
-| Program `3tVoNXvx59T3ozkZYQTXvMeur6tQYAmYqtfs1FgzVgDs` | executable, owner BPFLoaderUpgradeable, bytes equal `devnet/axenqo.so` (sBPF v3) |
+| Program `EHpHzLhxDBacESmLWCi7Wprm3VWM28mx2N4gwT9YK1Uo` (rent-fix build, 2026-12-21) | executable, owner BPFLoaderUpgradeable, bytes equal `devnet/axenqo.so` (sha256 `3bafbed2…780b7`, sBPF v3); vault 1 funded with 10,517,575 lamports (0.01 SOL + the real cluster rent 517,575) then Released; vault 2 funded then Refunded by the seller; both keep 517,575 lamports as receipt |
+| Earlier program `3tVoNXvx59T3ozkZYQTXvMeur6tQYAmYqtfs1FgzVgDs` | previous binary (funds-lock gap), still deployed on devnet, no longer referenced by the app |
 | Direct task, fund then release (AXQ-GJNZH43Z) | both finalized, vault Released, seller +0.01 SOL |
 | Publisher refund (AXQ-E9C91NCH) | finalized, vault Refunded, buyer +0.01 SOL, task closed as cancelled |
 | Open task with offer (AXQ-ZVG8TBXE) | offer, accept, fund, deliver, accept, release all finalized, seller +0.01 SOL |
