@@ -48,7 +48,7 @@ def feature_state(address):
 
 def main():
     program = BINARY.read_bytes()
-    print(f"RPC: {RPC}")
+    print("RPC: " + RPC.split("?")[0])  # never print a query string: it can hold an API key
     genesis = rpc("getGenesisHash")
     print(f"Genesis hash: {genesis}  ->  {'MAINNET confirmed' if genesis == MAINNET_GENESIS else 'NOT mainnet'}")
     if genesis != MAINNET_GENESIS:

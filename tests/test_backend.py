@@ -362,6 +362,17 @@ class Escrow(unittest.TestCase):
         with db.read() as c:
             return dict(c.execute("select * from tasks where id=?", (self.tid,)).fetchone())
 
+    def test_rpc_relay_is_read_only_and_allowlisted(self):
+        e = self.env
+        s, r = e.post("", "/api/rpc", dict(method="getMinimumBalanceForRentExemption", params=[73]))
+        self.assertEqual((s, r.get("result")), (200, 1_531_680))
+        for method in ("sendTransaction", "getBalance", "requestAirdrop", "getTransaction", 5, None):
+            self.assertEqual(e.post("", "/api/rpc", dict(method=method, params=["x"]))[0], 400, method)
+        self.assertEqual(e.post("", "/api/rpc", dict(method="getAccountInfo", params=["not an address"]))[0], 400)
+        self.assertEqual(e.post("", "/api/rpc", dict(method="getAccountInfo", params="x"))[0], 400)
+        self.assertEqual(e.post("", "/api/rpc", dict(method="getAccountInfo", params=[self.env.addr("buyer"), {}, 3]))[0], 400)
+        self.assertEqual(e.req("", "POST", "/api/rpc", dict(method="getLatestBlockhash", params=[]), headers={"Origin": "https://evil.example"})[0], 403)
+
     def test_full_cycle_with_verification(self):
         e, tid = self.env, self.tid
         v = e.get("buyer", f"/api/tasks/{tid}")[1]
@@ -551,6 +562,17 @@ class NetworkSafety(unittest.TestCase):
             if not bad:
                 cfg.pop(key)
             self.assertTrue(self.probe(cfg)["problems"], f"{key}={bad!r} must block startup")
+
+    def test_local_test_mode_allows_only_the_loopback_origin(self):
+        local = {k: v for k, v in self.FULL.items() if k != "AXENQO_ORIGIN"}
+        self.assertEqual(self.probe(dict(local, AXENQO_MAINNET_LOCAL_TEST="1"))["problems"], [])
+        self.assertTrue(self.probe(local)["problems"], "without the flag a missing https origin must block")
+        self.assertTrue(self.probe(dict(local, AXENQO_MAINNET_LOCAL_TEST="yes"))["problems"], "only the exact value 1 enables it")
+        self.assertTrue(self.probe(dict(self.FULL, AXENQO_MAINNET_LOCAL_TEST="1"))["problems"], "a public origin must not be combined with local test")
+        for gate in ("AXENQO_MAINNET_AUDIT_REF", "AXENQO_MAINNET_RPC", "AXENQO_MAINNET_PROGRAM_SHA256"):
+            cfg = dict(local, AXENQO_MAINNET_LOCAL_TEST="1"); cfg.pop(gate)
+            self.assertTrue(self.probe(cfg)["problems"], f"local test must keep the {gate} gate")
+        self.assertEqual(self.probe(dict(AXENQO_NETWORK="devnet", AXENQO_MAINNET_LOCAL_TEST="1"))["problems"], [])
 
     def test_unknown_network_name_is_refused(self):
         import subprocess

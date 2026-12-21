@@ -35,6 +35,8 @@ if __name__ == "__main__":
         print(f"AXENQO will not start on {config.NETWORK}:", *[f"  - {p}" for p in problems], sep="\n", file=sys.stderr)
         sys.exit(2)
     init()
+    if config.local_test():
+        print("MAINNET LOCAL TEST: real SOL, this machine only (http://127.0.0.1). Not for public use.", file=sys.stderr, flush=True)
     base = config.origin()
     print(base, flush=True)
     if base.startswith("http:") and not os.getenv("AXENQO_NO_BROWSER"):

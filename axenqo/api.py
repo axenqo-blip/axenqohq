@@ -15,8 +15,13 @@ from .util import ApiError, LIMITER
 
 STATIC_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
                 ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".mp4": "video/mp4", ".jpg": "image/jpeg"}
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
-       "connect-src 'self' https://api.devnet.solana.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+_CSP_BASE = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+       "connect-src 'self'{extra}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+
+
+def csp() -> str:
+    # Mainnet reads are relayed by the server, so the page may talk to its own origin only. Devnet keeps its public endpoint.
+    return _CSP_BASE.format(extra="" if config.MAINNET else " https://api.devnet.solana.com")
 ALIASES = {"/devnet.js": "js/devnet.js", "/favicon.ico": "assets/favicon.svg"}
 ROUTES = []
 
@@ -68,6 +73,27 @@ def r_open(h, w, q, p, m):
 def r_publisher(h, w, q, p, m):
     with db.read() as c:
         return service.publisher_profile(c, m[0])
+
+
+RPC_READS = {"getAccountInfo", "getMinimumBalanceForRentExemption", "getLatestBlockhash"}
+
+
+@route("POST", "/api/rpc", auth=False, limit=(60, 60))
+def r_rpc(h, w, q, p, m):
+    """Read-only relay for the browser: mainnet reads go through the server's own (authenticated) RPC, so the endpoint key never
+    reaches the browser and the page needs no third-party connection. Three read methods only; nothing can be sent or signed here."""
+    method, params = p.get("method"), p.get("params")
+    if method not in RPC_READS or not isinstance(params, list) or len(params) > 2:
+        raise ApiError(400, "This RPC method is not available.")
+    if method == "getAccountInfo" and not (isinstance(params[0], str) and re.fullmatch(config.BASE58, params[0])):
+        raise ApiError(400, "Invalid address.")
+    try:
+        result = payments.transport(method, params)
+    except payments.RpcError as e:
+        raise ApiError(502, str(e))
+    if len(json.dumps(result)) > 4096:
+        raise ApiError(400, "Response too large for this relay.")
+    return dict(result=result)
 
 
 @route("GET", "/api/escrow/quote", auth=False, limit=(20, 60))
@@ -274,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(length))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", CSP)
+        self.send_header("Content-Security-Policy", csp())
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         if getattr(self, "session_cookie", None):
             self.send_header("Set-Cookie", self.session_cookie)

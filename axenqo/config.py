@@ -109,6 +109,11 @@ def funding_paused() -> bool:
     return os.getenv("AXENQO_PAUSE_FUNDING", "").strip().lower() in ("1", "true", "yes") or (DATA_DIR / "PAUSE_FUNDING").exists()
 
 
+def local_test() -> bool:
+    """Owner-only mainnet rehearsal on this machine (loopback origin, no public https needed). Never for a shared deployment."""
+    return MAINNET and os.getenv("AXENQO_MAINNET_LOCAL_TEST", "").strip() == "1"
+
+
 def mainnet_problems() -> list:
     """Every gate that must hold before the server may start on mainnet. Empty list means the configuration is complete."""
     if not MAINNET:
@@ -125,7 +130,12 @@ def mainnet_problems() -> list:
         out.append("AXENQO_MAINNET_AUDIT_REF must record the independent audit report (title, date or link).")
     if not RPC_URL.startswith("https://") or "devnet" in RPC_URL or "testnet" in RPC_URL:
         out.append("AXENQO_MAINNET_RPC must be an https mainnet endpoint.")
-    if not os.getenv("AXENQO_ORIGIN", "").startswith("https://"):
+    if local_test():
+        # Owner-only rehearsal on this machine: the server listens on 127.0.0.1 only, so the one allowed origin is the loopback
+        # address itself. A public or shared origin still has to be https.
+        if os.getenv("AXENQO_ORIGIN", "").strip():
+            out.append("AXENQO_MAINNET_LOCAL_TEST runs on http://127.0.0.1 only; unset AXENQO_ORIGIN (a public origin must be https and must not use local test mode).")
+    elif not os.getenv("AXENQO_ORIGIN", "").startswith("https://"):
         out.append("AXENQO_ORIGIN must be the public https origin.")
     if max_open_vaults() < 1:
         out.append("AXENQO_MAX_OPEN_VAULTS must be set (an initial limit on funded, unsettled vaults).")

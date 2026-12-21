@@ -25,7 +25,7 @@ def _rpc(method, params):
         with urlopen(Request(config.RPC_URL, body, {"Content-Type": "application/json"}), timeout=8) as r:
             data = json.load(r)
     except Exception:
-        raise RpcError("Devnet RPC is unavailable right now.")
+        raise RpcError(f"The Solana {config.NETWORK} RPC is unavailable right now.")
     if "error" in data:
         raise RpcError(data["error"].get("message", "RPC error"))
     return data["result"]
