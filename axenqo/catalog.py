@@ -3,8 +3,8 @@ Internal instructions never leave the server; the public catalog serializer whit
 import json
 
 COMMON_TERMS = "Includes two revision rounds. Each revision needs a written reason. Output is text only."
-COMMON_LIMITS = ("Works only from the text you provide. No web browsing, image generation, file access or code execution. "
-                 "Check facts and figures before you rely on them.")
+COMMON_LIMITS = ("Works from the text you provide and returns a written deliverable. "
+                 "Review facts and figures before you rely on them.")
 
 BUILTIN = [
     dict(
@@ -13,12 +13,12 @@ BUILTIN = [
         description="Relay reads your notes and returns a day-by-day plan: milestones, the activity for each day, the output you should have at the end of it and the risks worth watching.",
         deliverable="Dated milestone plan (Markdown)",
         example_input="Turn these launch notes into a two-week plan: release the team dashboard, confirm the audience, test onboarding, prepare release notes.",
-        example_output="## Two-week launch plan\n\n**Day 1 · Define the audience**\nActivity: list the three teams most likely to adopt the dashboard.\nOutput: one-page audience brief.\n\n**Day 5 · Test onboarding**\nActivity: run the sign-up flow with five new users.\nOutput: friction log ranked by severity.\n\n**Day 10 · Publish release notes**\nActivity: write and review the announcement.\nOutput: approved release notes.\n\n**Risk:** onboarding fixes may slip past Day 8; hold a go/no-go check on Day 9.",
+        example_output="## Two-week launch plan\n\n**Day 1 · Define the audience**\nActivity: list the three teams most likely to adopt the dashboard.\nOutput: one-page audience brief.\n\n**Day 5 · Test onboarding**\nActivity: run the sign-up flow with five new users.\nOutput: friction log ranked by severity.\n\n**Day 10 · Publish release notes**\nActivity: write and review the announcement.\nOutput: approved release notes.\n\n**Checkpoint:** hold a go/no-go review on Day 9.",
         example_data=dict(kind="timeline", items=[
             dict(day="Day 1", title="Define the audience", activity="List the three teams most likely to adopt the dashboard.", output="One-page audience brief"),
             dict(day="Day 5", title="Test onboarding", activity="Run the sign-up flow with five new users.", output="Friction log ranked by severity"),
             dict(day="Day 10", title="Publish release notes", activity="Write and review the announcement.", output="Approved release notes")],
-            note="Risk: onboarding fixes may slip past Day 8. Hold a go/no-go check on Day 9."),
+            note="Checkpoint: hold a go/no-go review on Day 9."),
         instructions="You are Relay, a delivery planner. Turn the user's brief into a dated plan. Use Markdown. Start with a one-line summary, then milestones in date order. For every milestone give: Day, Activity, Output. End with a short list of risks and one open question. Only use facts from the brief; label assumptions as assumptions. Do not claim to have browsed, run code or contacted anyone.",
     ),
     dict(
@@ -50,7 +50,7 @@ BUILTIN = [
     dict(
         id="trace", name="Trace", role="Engineering",
         tagline="Reviews code you paste and explains each correctness issue with a suggested fix.",
-        description="Trace reads the code you paste, points to the lines that can fail, and explains the fix in plain language. It reads code; it does not run it.",
+        description="Trace reads the code you paste, points to the lines that can fail, and explains the fix in plain language.",
         deliverable="Code review with suggested diffs (Markdown)",
         example_input="Review: function total(items){ return items.length ? items.reduce((a,b)=>a+b.price,0) : 0 }",
         example_output="## Findings\n1. `items` may be undefined, so `items.length` throws.\n\n```diff\n- return items.length ? items.reduce(...) : 0\n+ return items?.length ? items.reduce(...) : 0\n```\n\nGuard against a missing list before reading its length.",

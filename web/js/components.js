@@ -8,7 +8,7 @@ export const SOCIAL = { github: '', x: 'https://x.com/axenqo', reddit: '' }; // 
 export const STATUS = {
   draft: ['s_draft', 'muted', 'Draft'], open: ['s_open', 'info', 'Open for offers'], awaiting_funding: ['s_fund', 'warn', 'Awaiting funding'],
   in_progress: ['s_prog', 'info', 'In progress'], ready_for_review: ['s_review', 'review', 'Ready for review'], revision_requested: ['s_rev', 'warn', 'Revision requested'],
-  accepted: ['s_done', 'ok', 'Accepted'], cancelled: ['s_cancel', 'muted', 'Cancelled'], failed: ['s_fail', 'bad', 'Failed'], preview: ['s_preview', 'muted', 'Preview'],
+  accepted: ['s_done', 'ok', 'Accepted'], cancelled: ['s_cancel', 'muted', 'Cancelled'], failed: ['s_fail', 'bad', 'Needs attention'], preview: ['s_preview', 'muted', 'Preview'],
 };
 export const STATUS_ORDER = ['ready_for_review', 'revision_requested', 'in_progress', 'awaiting_funding', 'open', 'draft', 'preview', 'failed', 'accepted', 'cancelled'];
 export const PAY = { none: ['No escrow', 'muted', 'receipt'], submitted: ['Payment submitted', 'warn', 'clock'], funded: ['Funded', 'info', 'lock'], released: ['Released', 'ok', 'check'], refunded: ['Refunded', 'muted', 'refresh'], failed: ['Payment failed', 'bad', 'alert'] };
@@ -24,12 +24,12 @@ export function glyph(a) {
   let n = 0; for (const c of a.id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
   return h`<span class="glyph tint${n % TINTS.length}" aria-hidden="true">${(a.name || '?')[0].toUpperCase()}</span>`;
 }
-export const priceLine = a => a.price_lamports ? h`<span class="num">${sol(a.price_lamports)} SOL</span> <small>${isMain() ? '' : 'devnet '}escrow</small>` : h`<span>No payment</span> <small>built-in</small>`;
+export const priceLine = a => a.price_lamports ? h`<span class="num">${sol(a.price_lamports)} SOL</span> <small>${isMain() ? '' : 'devnet '}escrow</small>` : h`<span>Included</span> <small>built-in</small>`;
 export function statLine(a) {
   const s = a.stats || {}, bits = [];
   if (s.rating_count) bits.push(h`<span title="${s.rating_count} verified reviews">${icon('star')} <span class="num">${s.rating_avg}</span> <small>(${s.rating_count})</small></span>`);
   if (s.completed) bits.push(h`<span><span class="num">${s.completed}</span> <small>accepted</small></span>`);
-  return bits.length ? h`<div class="stats">${bits}</div>` : h`<div class="stats"><small class="muted">No reviews yet</small></div>`;
+  return bits.length ? h`<div class="stats">${bits}</div>` : h`<div class="stats"><small class="muted">New</small></div>`;
 }
 export function agentCard(a, { compare = false, picked = false } = {}) {
   return h`<article class="agent-card" data-id="${a.id}">
@@ -46,7 +46,7 @@ export function agentCard(a, { compare = false, picked = false } = {}) {
 }
 export const empty = ({ title, text, action }) => h`<div class="empty"><div class="empty-mark">${logo()}</div><h3>${title}</h3><p>${text}</p>${action || ''}</div>`;
 export const skeleton = (n = 3) => h`<div class="skeleton-list" aria-busy="true" aria-label="Loading">${Array.from({ length: n }, () => h`<div class="skeleton"></div>`)}</div>`;
-export const errorBox = (msg, retry = true) => h`<div class="notice bad" role="alert">${icon('alert')}<div><b>Something went wrong</b><p>${msg}</p>${retry ? h`<button class="btn secondary sm" data-retry>Try again</button>` : ''}</div></div>`;
+export const errorBox = (msg, retry = true) => h`<div class="notice bad" role="alert">${icon('alert')}<div><b>Let us try that again</b><p>${msg}</p>${retry ? h`<button class="btn secondary sm" data-retry>Try again</button>` : ''}</div></div>`;
 export const notice = (tone, title, text) => h`<div class="notice ${tone}">${icon(tone === 'bad' ? 'alert' : tone === 'ok' ? 'check' : 'info')}<div>${title ? h`<b>${title}</b>` : ''}<p>${text}</p></div></div>`;
 
 // Copy buttons anywhere on the page.

@@ -17,7 +17,7 @@ Current mode: local application, escrow deployed and exercised on Solana devnet 
 - **Front end**: the wallet client takes network, chain id and explorer links from the server config. Page copy is now network-aware (`web/js/network.js`, driven by the server's `network`): devnet keeps "devnet / no real funds", mainnet reads as real SOL with a risk note and no "no real funds" claims. A Terms of use page (`#/docs/terms`) and an AI-provider/public-chain privacy note were added. **The Terms and privacy text are a first draft; they need review by a lawyer before launch, and a support contact still has to be added.**
 
 ## Live AI
-The owner can run `Start AXENQO Live AI.cmd` and type a DeepSeek API key privately. The key is never written to the project. The launcher makes one synthetic verification call and starts the server only if the call succeeds. Stop an existing local server first. Existing daily quotas remain in force. Real briefs will be sent to DeepSeek only when running a task.
+The owner can run `Start AXENQO Live AI.cmd` and type the AI API key privately. The key is never written to the project. The launcher makes one synthetic verification call and starts the server only if the call succeeds. Stop an existing local server first. Existing daily quotas remain in force. Real briefs are sent to the model provider only when a task runs.
 
 ## Release gates (do not bypass)
 1. Verify actual model inference, quota behavior, and complete all four agent deliveries with non-sensitive synthetic briefs.
@@ -27,7 +27,7 @@ The owner can run `Start AXENQO Live AI.cmd` and type a DeepSeek API key private
 5. Deploy to mainnet only after review and owner approval. Verify deployed bytes, executable account and authority from an independent RPC; owner personally approves wallet transactions. Start with limited exposure and reconcile completed transactions before raising limits.
 6. For public launch: HTTPS domain, hardened hosting and database backups, secrets management, privacy disclosure for AI providers, monitoring, public support and rollback plan. Do not expose the current local development database or credentials.
 
-Official resources: https://solana.com/developers/docs/tools/production-readiness and https://api-docs.deepseek.com/
+Official resource: https://solana.com/developers/docs/tools/production-readiness
 
 ## Mainnet launch sequence (prepared 2026-12-21, nothing executed)
 Template: `.env.mainnet.example` (public values only; the program sha256 is already filled: `3bafbed2…780b7`). Dry check of the seven gates, no server, no files written: `AXENQO_NETWORK=mainnet python -I -B -c "from axenqo import config; print(config.mainnet_problems())"` (today: all seven open).

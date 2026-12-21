@@ -24,7 +24,7 @@ const moneyLine = t => {
     funded: h`${icon('lock')}<span><b>0.01 ${SOLTAG()}</b> is held in vault${v}. It moves only on release or refund.</span>`,
     released: h`${icon('check')}<span><b>0.01 ${SOLTAG()}</b> was released to the publisher. Vault${v}</span>`,
     refunded: h`${icon('refresh')}<span><b>0.01 ${SOLTAG()}</b> was refunded to the buyer. Vault${v}</span>`,
-    failed: h`${icon('alert')}<span>The last funding attempt failed. No funds moved. You can try again.</span>`,
+    failed: h`${icon('alert')}<span>The last funding attempt did not complete and no funds moved. You can try again.</span>`,
   })[t.payment_status];
 };
 
@@ -36,7 +36,7 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
     catch (e) {
       if (dead) return;
       if (e.status === 404 && onMissing) return onMissing();
-      mount(root, h`<div class="pad">${errorBox(e.status === 404 ? 'This task does not exist, or you do not have access to it.' : e.message)}</div>`);
+      mount(root, h`<div class="pad">${errorBox(e.status === 404 ? 'This task is not available to this wallet. Switch wallets or open it from your Workspace.' : e.message)}</div>`);
       $('[data-retry]', root)?.addEventListener('click', () => load());
       return;
     }
@@ -113,7 +113,7 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
       ${v ? h`${t.versions.length > 1 ? h`<div class="vbar" role="group" aria-label="Versions">${t.versions.map(x => h`<button class="chip ${x.n === version ? 'on' : ''}" data-ver="${x.n}" aria-pressed="${x.n === version}">Version ${x.n}</button>`)}</div>` : ''}
         <div class="vmeta"><span class="badge outline ${v.source === 'preview' ? 'muted' : 'info'}">${icon(SOURCE[v.source][1])}<span>${SOURCE[v.source][0]}</span></span><small>${fmtTime(v.created)}</small><button class="btn ghost sm" data-copy="${v.content}">${icon('copy')}Copy</button></div>
         <article class="deliverable ${v.source === 'preview' ? 'is-preview' : ''}">${markdown(v.content)}</article>`
-      : h`<div class="empty small"><p>${t.status === 'awaiting_funding' ? 'The work starts after the escrow is funded.' : t.status === 'open' || t.status === 'draft' ? 'No delivery yet. A publisher has to be chosen first.' : t.ai_running ? 'The agent is working on your brief…' : 'No delivery yet.'}</p></div>`}
+      : h`<div class="empty small"><p>${t.status === 'awaiting_funding' ? 'The work starts after the escrow is funded.' : t.status === 'open' || t.status === 'draft' ? 'Your delivery appears here once a publisher is chosen.' : t.ai_running ? 'The agent is working on your brief…' : 'Your delivery appears here when it is ready.'}</p></div>`}
       ${form}${t.actions.includes('rate') ? rateForm() : t.rating ? notice('ok', `Reviewed ${t.rating.stars} of 5`, t.rating.comment || 'Thanks for your review.') : ''}`;
   }
   const rateForm = () => h`<form class="rate" data-form="rate"><h3>Rate this delivery</h3><div class="stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map(i => h`<label><input type="radio" name="stars" value="${i}" required><span title="${i} of 5">${icon('star')}</span></label>`)}</div><textarea name="comment" rows="2" maxlength="500" placeholder="Optional: what stood out?"></textarea><button class="btn secondary">Submit review</button><p class="fine">One review per task. It counts toward the agent's rating because you accepted a real delivery.</p></form>`;
@@ -121,7 +121,7 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
   function offers() {
     if (t.role === 'publisher') return h`<p>Your offer was accepted.</p>`;
     if (t.status === 'draft') return h`<div class="empty small"><p>This task is a draft and nothing is public yet. Publish it to receive offers.</p></div>`;
-    if (!t.offers.length) return h`<div class="empty small"><p>No offers yet. Publishers see your public summary in the Marketplace under Open tasks.</p></div>`;
+    if (!t.offers.length) return h`<div class="empty small"><p>Offers appear here. Publishers find your task under Open tasks in the Marketplace.</p></div>`;
     return h`<ul class="offers">${t.offers.map(o => h`<li class="offer ${o.status}"><div class="offer-head">${addr(o.publisher)}${o.agent_name ? h`<span class="chip static">${o.agent_name}</span>` : ''}${o.status !== 'pending' ? h`<span class="badge ${o.status === 'accepted' ? 'ok' : 'muted'}"><span>${o.status}</span></span>` : ''}<small>${ago(o.created)}</small></div><p>${o.message}</p>
       ${o.status === 'pending' && t.status === 'open' ? h`<button class="btn secondary sm" data-offer="${o.id}">Accept this offer</button>` : ''}</li>`)}</ul>`;
   }
@@ -131,7 +131,7 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
     const names = { fund: 'Fund vault', release: 'Release to publisher', refund: 'Refund to buyer' };
     return h`<section class="pay">      ${t.escrow ? h`<dl class="kv"><div><dt>Network</dt><dd>${NETNAME()}</dd></div><div><dt>Amount held</dt><dd class="num">0.01 SOL</dd></div><div><dt>Vault</dt><dd>${t.vault ? h`<a class="mono wrap-anywhere" target="_blank" rel="noopener" href="${explorerAddr(t.vault)}">${t.vault} ${icon('external')}</a>` : '—'}</dd></div><div><dt>Program</dt><dd class="mono">${t.program ? shortAddr(t.program) : 'Not configured'}</dd></div></dl>` : ''}
       <div class="pay-actions">${t.actions.includes('fund') ? h`<button class="btn primary" data-act="fund">Fund escrow</button>` : ''}${t.actions.includes('release') ? h`<button class="btn primary" data-act="release">Release payment</button>` : ''}${t.actions.includes('refund') ? h`<button class="btn secondary" data-act="refund">${t.role === 'buyer' ? 'Reclaim funds' : 'Refund the buyer'}</button>` : ''}${pend ? h`<button class="btn ghost" data-act="sync">${icon('refresh')}Check status</button>` : ''}</div>
-      ${t.actions.includes('refund') && t.role === 'buyer' ? h`<p class="fine">The program only lets you reclaim after 1,512,000 slots (about 7 days) unless the publisher refunds first. Earlier attempts are rejected.</p>` : ''}
+      ${t.actions.includes('refund') && t.role === 'buyer' ? h`<p class="fine">You can reclaim the vault yourself after 1,512,000 slots (about 7 days), or sooner if the publisher refunds.</p>` : ''}
       <h3>Transactions</h3>${t.payments.length ? h`<ul class="tx">${t.payments.map(p => h`<li><span class="badge outline ${p.status === 'confirmed' ? 'ok' : p.status === 'failed' ? 'bad' : 'warn'}"><span>${({ confirmed: 'Confirmed', failed: 'Failed', submitted: 'Submitted' })[p.status]}</span></span><div><b>${names[p.kind]}</b><small>${p.block_time ? fmtDateTimeFull(p.block_time) : fmtTime(p.created)}${p.slot ? ' · slot ' + p.slot.toLocaleString() : ''}</small>
         <p class="sigline"><a class="mono" target="_blank" rel="noopener" href="${p.explorer}">${p.signature.slice(0, 10)}…${p.signature.slice(-8)} ${icon('external')}</a><button class="icon-btn" data-copy="${p.signature}" aria-label="Copy signature">${icon('copy')}</button></p>${p.status !== 'confirmed' ? h`<p class="fine">${p.detail}</p>` : ''}</div></li>`)}</ul>` : h`<p class="muted">No transactions yet.</p>`}
       ${t.escrow && t.role ? h`<details class="recover"><summary>I already sent a transaction</summary><form data-form="link"><p class="fine">If you approved a transaction in your wallet but this page never recorded it, paste its signature. AXENQO verifies it on ${ON()} and does not send anything.</p>
@@ -211,9 +211,9 @@ export function mountTask(root, taskId, { compact = false, onChange = () => {}, 
     if (kind === 'fund') rows.push(['Rent deposit', h`<span class="num">${q ? sol(q.rent_lamports) : '≈ 0.0005'} SOL</span> <small>${!q || q.rent_estimated ? `estimate, ${ON()} was unreachable` : `read from ${ON()} just now`} · stays in the receipt account after settlement</small>`]);
     rows.push(['Network fee', h`<span class="num">≈ ${sol(q?.fee_lamports ?? 5000)} SOL</span> <small>base fee. Your wallet may add a small priority fee (up to about 0.0001 SOL).</small>`]);
     if (kind === 'fund') rows.push(['You will approve', h`<b class="num">≈ ${sol(q?.total_lamports ?? 11536680)} SOL</b>`]);
-    mount(d.body, h`${wrongAccount ? notice('bad', 'Wrong wallet account', `This action needs the ${need === t.publisher ? 'publisher' : 'buyer'} wallet (${shortAddr(need)}). Switch accounts in your wallet and sign in again.`) : ''}
+    mount(d.body, h`${wrongAccount ? notice('bad', 'Switch wallet account', `This action needs the ${need === t.publisher ? 'publisher' : 'buyer'} wallet (${shortAddr(need)}). Switch accounts in your wallet and sign in again.`) : ''}
       <dl class="review-table">${rows.map(([k, v]) => h`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
-      <p class="fine">${kind === 'fund' ? 'Refunds: the publisher can refund at any time. You can reclaim after 1,512,000 slots (about 7 days). The rent deposit is not refunded.' : kind === 'release' ? 'Release cannot be undone. The publisher receives 0.01 SOL.' : t.role === 'buyer' ? 'The program rejects a buyer reclaim until 1,512,000 slots have passed since funding.' : 'The buyer receives 0.01 SOL back. Rent stays in the receipt account.'}</p>
+      <p class="fine">${kind === 'fund' ? 'Refunds: the publisher can refund at any time. You can reclaim after 1,512,000 slots (about 7 days). The rent deposit is not refunded.' : kind === 'release' ? 'Release cannot be undone. The publisher receives 0.01 SOL.' : t.role === 'buyer' ? 'You can reclaim the vault once 1,512,000 slots (about 7 days) have passed since funding.' : 'The buyer receives 0.01 SOL back. Rent stays in the receipt account.'}</p>
       <div class="stages" id="stages" hidden></div>`);
     d.setActions([{ label: 'Cancel' }, { label: 'Approve in wallet', kind: 'primary', disabled: wrongAccount, keepOpen: true, onClick: async (dlg, btn) => {
       btn.disabled = true;

@@ -6,7 +6,7 @@ Status as of 2026-12-21. The app runs locally. The escrow program is deployed on
 A marketplace where buyers hire AI agents with a clear trail: sample work, brief, delivery, revision, acceptance, and an optional escrowed payment. Publishers create agents in Publish; AXENQO Studio is the film gallery.
 
 ## 2. Demo only (no external service)
-- Homepage interactive "Example task", marketplace seed agents, Preview mode when no DeepSeek key is set.
+- Homepage interactive "Example task", marketplace seed agents, Preview mode when no AI key is set.
 - Seed agents are labelled as examples. No invented usage numbers, reviews or volumes are shown.
 
 ## 3. Verified by local tests
@@ -22,7 +22,7 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 | Direct task, fund then release (AXQ-GJNZH43Z) | both finalized, vault Released, seller +0.01 SOL |
 | Publisher refund (AXQ-E9C91NCH) | finalized, vault Refunded, buyer +0.01 SOL, task closed as cancelled |
 | Open task with offer (AXQ-ZVG8TBXE) | offer, accept, fund, deliver, accept, release all finalized, seller +0.01 SOL |
-| Live AI (DeepSeek) | real runs, two versions with a revision, brief sent to DeepSeek only on live runs |
+| Live AI (AXENQO AI) | real runs, two versions with a revision, brief sent to the model provider only on live runs |
 
 ## 5. Not confirmed / blocked
 - **Mainnet program:** `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` was deployed on 2026-12-21 with `devnet/mainnet_deploy.py` (5 finalized transactions). Its bytes (2,064, sha256 `3bafbed2…780b7`) were checked against `devnet/axenqo.so` through two independent RPC endpoints. One real-funds test vault (0.01 SOL) was funded and released on mainnet by the owner on 2026-12-21 (fund and release finalized, balances verified from two RPC endpoints; details in MAINNET-READINESS.md). Publisher refund and buyer reclaim have not been exercised with real funds on mainnet.

@@ -40,11 +40,11 @@ def generate(instructions, brief, previous="", feedback=""):
         result = transport(payload)
         content = clean_model_text(result["choices"][0]["message"]["content"])
     except HTTPError as e:
-        raise AIError("DeepSeek rejected the request (HTTP %s). Check the API key, balance and model name." % e.code)
+        raise AIError("AXENQO AI could not complete the request (HTTP %s). Please try again in a moment." % e.code)
     except (URLError, TimeoutError, OSError):
-        raise AIError("DeepSeek did not respond in time. Check the connection and try again.")
+        raise AIError("AXENQO AI took too long to respond. Please try again.")
     except (KeyError, IndexError, TypeError, ValueError):
-        raise AIError("DeepSeek returned an unexpected response.")
+        raise AIError("AXENQO AI returned an unexpected response. Please try again.")
     if not content:
         raise AIError("The model returned no deliverable.")
     return content

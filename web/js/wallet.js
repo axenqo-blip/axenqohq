@@ -9,7 +9,7 @@ const b64 = bytes => btoa(String.fromCharCode(...bytes));
 
 export async function connect() {
   const p = provider();
-  if (!p) throw new Error(`Phantom was not found. Install Phantom, switch it to Solana ${ON()}, then reload this page. You can keep browsing without a wallet.`);
+  if (!p) throw new Error(`Install Phantom and switch it to Solana ${ON()} to connect, then reload this page. Browsing works without a wallet.`);
   let key;
   try {
     const { publicKey } = await p.connect();
@@ -35,7 +35,7 @@ export function watchAccount(onChange) {
     if (!store.wallet) return;
     await api.post('logout').catch(() => {});
     await loadConfig();
-    toast('Wallet account changed. Sign in again to continue.', 'error');
+    toast('Wallet changed. Sign in again to continue.');
     onChange();
   });
 }

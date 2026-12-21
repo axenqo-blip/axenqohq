@@ -53,7 +53,7 @@ function findWallet() {
 export async function execute(task, action, onStage) {
   const program = store.config.program;
   const buyer = task.buyer, seller = task.publisher;
-  if (!program || !seller || buyer === seller) throw Error(`Escrow needs a deployed ${net()} program and two different wallets.`);
+  if (!program || !seller || buyer === seller) throw Error('To pay with escrow, use two different wallets: one for the buyer and one for the publisher.');
   onStage({ stage: 'checking' });
   const wallet = findWallet(), actor = store.wallet;
   const account = wallet.accounts.find(a => a.address === actor);
@@ -90,7 +90,7 @@ export async function execute(task, action, onStage) {
     signed = await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account, chain: `solana:${net()}`, transaction: join([1], new Uint8Array(64), message) });
   } catch (e) {
     if (e?.code === 4001 || /reject|denied|declin|cancel/i.test(e?.message || '')) throw Error('You declined the request in your wallet. Nothing was sent and nothing was charged.');
-    throw Error(`The wallet could not send the transaction. Nothing is confirmed. Check your ${net()} balance and try again.`);
+    throw Error(`The transaction was not sent. Check your ${net()} balance and try again.`);
   }
   const signature = base58(signed[0].signature);
   onStage({ stage: 'submitted', signature });

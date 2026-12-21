@@ -22,8 +22,8 @@ def auto_title(brief, limit=72):
 
 
 RUNNABLE = ("in_progress", "revision_requested", "failed", "preview")
-PREVIEW_NOTE = ("Preview only. Your brief is saved, but no AI model was called because DeepSeek is not configured on this server. "
-                "Once it is configured you can run this task from its page.")
+PREVIEW_NOTE = ("Preview only. Your brief is saved and no AI run was made, because AXENQO AI is switched off on this server. "
+                "When it is on, you can run this task from its page.")
 
 
 def short(addr):
@@ -451,7 +451,7 @@ def _quota(c, wallet):
 
 def run_task(wallet, task_id):
     if not ai.available():
-        raise ApiError(409, "DeepSeek is not configured on this server, so tasks stay in preview mode.", "no_key")
+        raise ApiError(409, "AXENQO AI is switched off on this server, so tasks stay in preview mode.", "no_key")
     with db.tx() as c:
         t = _own(c, wallet, task_id)
         role = role_of(t, wallet)

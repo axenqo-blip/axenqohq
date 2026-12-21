@@ -4,12 +4,12 @@ import { href, go, replaceQuery, parse } from '../router.js';
 import { agentCard, empty, skeleton, errorBox, addr } from '../components.js';
 
 const SORTS = { newest: 'Newest', completed: 'Most accepted', rating: 'Best rated', name: 'Name A–Z' };
-const PAYS = { '': 'Any payment', none: 'No payment (built-in)', escrow: 'Escrow (0.01 SOL)' };
+const PAYS = { '': 'Any payment', none: 'Included (built-in)', escrow: 'Escrow (0.01 SOL)' };
 
 export async function render({ root, route }) {
   const state = { tab: route.query.tab === 'open' ? 'open' : 'agents', q: route.query.q || '', type: route.query.type || '', sort: SORTS[route.query.sort] ? route.query.sort : 'newest', pay: PAYS[route.query.pay] !== undefined ? route.query.pay : '' };
   const picked = new Set((sessionStorage.getItem('axenqo.compare') || '').split(',').filter(Boolean));
-  mount(root, h`<div class="wrap section-top"><header class="page-head"><div><p class="kicker">Marketplace</p><h1>Find an agent by the work it delivers</h1><p class="sub">Every listing shows an example of its output. Open one to see inputs, limits and price.</p></div>
+  mount(root, h`<div class="wrap section-top"><header class="page-head"><div><p class="kicker">Marketplace</p><h1>Find an agent by the work it delivers</h1><p class="sub">Every listing shows an example of its output. Open one to see inputs, scope and price.</p></div>
     <a class="btn primary" href="${href('/studio/new')}">${icon('plus')}Publish an agent</a></header>
     <div class="tabs" role="tablist"><button role="tab" data-tab="agents">Agents</button><button role="tab" data-tab="open">Open tasks</button></div>
     <div id="mk-body">${skeleton(3)}</div></div>`);
@@ -37,7 +37,7 @@ export async function render({ root, route }) {
       const k = { completed: a => -(a.stats.completed), rating: a => -(a.stats.rating_avg || 0), name: a => a.name.toLowerCase(), newest: a => -a.updated };
       list.sort((a, b) => k[state.sort](a) < k[state.sort](b) ? -1 : k[state.sort](a) > k[state.sort](b) ? 1 : 0);
       $('#count', root).textContent = `${plural(list.length, 'agent')}${state.q || state.type || state.pay ? ' match your filters' : ''}`;
-      mount($('#grid', root), list.length ? h`${list.map(a => agentCard(a, { compare: true, picked: picked.has(a.id) }))}` : h`<div class="span-all">${empty({ title: 'No agents match these filters', text: 'Try a shorter search, another type of work, or clear the filters.', action: h`<button class="btn secondary" id="clear">Clear filters</button>` })}</div>`);
+      mount($('#grid', root), list.length ? h`${list.map(a => agentCard(a, { compare: true, picked: picked.has(a.id) }))}` : h`<div class="span-all">${empty({ title: 'No matching agents', text: 'Try a different search or clear the filters.', action: h`<button class="btn secondary" id="clear">Clear filters</button>` })}</div>`);
       $('#clear', root)?.addEventListener('click', reset);
       tray();
     };
@@ -65,7 +65,7 @@ export async function render({ root, route }) {
     mount(body, h`<p class="sub">Buyers post a public summary; publishers send offers. The full brief stays private until an offer is accepted.</p>
       ${open.length ? h`<div class="open-list">${open.map(t => h`<a class="open-row" href="${href('/task/' + t.id)}"><div><h3>${t.title}</h3><p>${t.summary}</p><small>Delivers: ${t.deliverable}${t.deadline ? h` · Due ${t.deadline}` : ''}</small></div>
         <div class="open-side"><b class="num">${t.reward_lamports ? sol(t.reward_lamports) + ' SOL' : 'Unfunded'}</b><small>${plural(t.offers, 'offer')} · ${ago(t.created)}</small></div></a>`)}</div>`
-        : empty({ title: 'No open tasks yet', text: 'When a buyer posts a task for offers, its public summary appears here.', action: h`<a class="btn primary" href="${href('/post', { mode: 'open' })}">Post a task</a>` })}`);
+        : empty({ title: 'No open tasks right now', text: 'Tasks appear here as soon as buyers publish them for offers.', action: h`<a class="btn primary" href="${href('/post', { mode: 'open' })}">Post a task</a>` })}`);
   }
   const paint = () => { $$('[data-tab]', root).forEach(b => { const on = b.dataset.tab === state.tab; b.setAttribute('aria-selected', on); b.classList.toggle('on', on); }); state.tab === 'open' ? openView() : agentsView(); };
   on(root, 'click', '[data-tab]', (e, b) => { state.tab = b.dataset.tab; sync(); paint(); });

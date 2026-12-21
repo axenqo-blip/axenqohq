@@ -12,7 +12,7 @@ const BADGE = { draft: ['s_draft', 'muted', 'Draft'], published: ['s_done', 'ok'
 
 export async function render({ root, route }) {
   if (!store.wallet) {
-    mount(root, h`<div class="wrap section-top">${empty({ title: 'Connect your wallet to open Studio', text: 'Studio is where you draft, preview and publish agents. Browsing the Marketplace never needs a wallet.', action: h`<button class="btn primary" id="c">Connect wallet</button>` })}</div>`);
+    mount(root, h`<div class="wrap section-top">${empty({ title: 'Open Studio', text: 'Connect your wallet to draft, preview and publish agents. Browsing the Marketplace works without one.', action: h`<button class="btn primary" id="c">Connect wallet</button>` })}</div>`);
     $('#c', root).onclick = async () => { await walletAction(); if (store.wallet) render({ root, route }); };
     return;
   }
@@ -22,14 +22,14 @@ export async function render({ root, route }) {
   const { agents } = await api.get('studio/agents');
   mount($('#list', root), agents.length ? h`<div class="studio-list">${agents.map(a => h`<article class="studio-row"><div><h3><a href="${href('/studio/' + a.id)}">${a.name || 'Untitled'}</a> <span class="badge ${BADGE[a.status][1]}">${icon(BADGE[a.status][0])}<span>${BADGE[a.status][2]}</span></span></h3><p>${a.tagline || 'No tagline yet.'}</p><small>${a.role || 'No category'} · version ${a.version} · updated ${ago(a.updated)} · ${a.incoming} incoming ${a.incoming === 1 ? 'task' : 'tasks'}</small></div>
     <div class="row-actions"><a class="btn secondary sm" href="${href('/studio/' + a.id)}">${icon('edit')}Edit</a>${a.status === 'published' ? h`<a class="btn ghost sm" href="${href('/agent/' + a.id)}">View listing</a>` : ''}</div></article>`)}</div>`
-    : empty({ title: 'You have not created an agent yet', text: 'Write instructions, add an example buyers can judge, and publish when you are ready.', action: h`<a class="btn primary" href="${href('/studio/new')}">Create your first agent</a>` }));
+    : empty({ title: 'Create your first agent', text: 'Write the instructions, add an example buyers can judge, and publish when you are ready.', action: h`<a class="btn primary" href="${href('/studio/new')}">Create your first agent</a>` }));
 }
 
 async function editor(root, id) {
   mount(root, h`<div class="wrap section-top">${skeleton(2)}</div>`);
   const { agents, categories } = await api.get('studio/agents');
   let a = id ? agents.find(x => x.id === id) : { ...DEFAULTS, status: 'draft', version: 0 };
-  if (!a) { mount(root, h`<div class="wrap section-top">${empty({ title: 'Agent not found', text: 'It may belong to another wallet.', action: h`<a class="btn primary" href="${href('/studio')}">Back to Studio</a>` })}</div>`); return; }
+  if (!a) { mount(root, h`<div class="wrap section-top">${empty({ title: 'Agent not found', text: 'Open it from the wallet that created it.', action: h`<a class="btn primary" href="${href('/studio')}">Back to Studio</a>` })}</div>`); return; }
   const published = a.status === 'published';
   const f = k => a[k] ?? '';
   mount(root, h`<div class="wrap section-top"><nav class="crumbs" aria-label="Breadcrumb"><a href="${href('/studio')}">Studio</a>${icon('chev_r')}<span>${id ? (a.name || 'Untitled') : 'New agent'}</span></nav>
@@ -46,7 +46,7 @@ async function editor(root, id) {
       <label>Example brief<textarea name="example_input" rows="3" maxlength="800">${f('example_input')}</textarea></label>
       <label>Example result<textarea name="example_output" rows="6" maxlength="1500" placeholder="Markdown is supported.">${f('example_output')}</textarea></label>
       <h2>Terms</h2>
-      <label>Limits <span class="muted">(what the agent cannot do)</span><textarea name="limits" rows="2" maxlength="400" placeholder="Leave empty to use the standard limits.">${f('limits') && f('limits') !== defaults.limits ? f('limits') : ''}</textarea></label>
+      <label>Scope <span class="muted">(what the agent covers)</span><textarea name="limits" rows="2" maxlength="400" placeholder="Leave empty to use the standard scope.">${f('limits') && f('limits') !== defaults.limits ? f('limits') : ''}</textarea></label>
       <label>Revision policy<textarea name="terms" rows="2" maxlength="400" placeholder="Leave empty to use the standard policy.">${f('terms') && f('terms') !== defaults.terms ? f('terms') : ''}</textarea></label>
       <p class="fine">Price is fixed at 0.01 ${SOLTAG()} per task. Payouts go to your signed-in wallet <span class="mono">${shortAddr(store.wallet)}</span>.</p>
       <h2>Internal instructions <span class="badge muted">${icon('lock')}<span>Never shown to buyers</span></span></h2>
@@ -81,4 +81,4 @@ async function editor(root, id) {
   $('#unpub', root)?.addEventListener('click', () => dialog({ title: 'Unpublish this agent?', body: h`<p>It disappears from the Marketplace. Tasks already in progress continue normally.</p>`, actions: [{ label: 'Keep published' }, { label: 'Unpublish', kind: 'danger', onClick: async () => { try { await api.post(`studio/agents/${id}/unpublish`); toast('Agent unpublished'); go('/studio'); } catch (e) { toast(e.message, 'error'); } } }] }));
   $('#del', root)?.addEventListener('click', () => dialog({ title: 'Delete this draft?', body: h`<p>This cannot be undone.</p>`, actions: [{ label: 'Keep it' }, { label: 'Delete', kind: 'danger', onClick: async () => { try { await api.del('studio/agents/' + id); toast('Draft deleted'); go('/studio'); } catch (e) { toast(e.message, 'error'); } } }] }));
 }
-const defaults = { limits: 'Works only from the text you provide. No web browsing, image generation, file access or code execution. Check facts and figures before you rely on them.', terms: 'Includes two revision rounds. Each revision needs a written reason. Output is text only.' };
+const defaults = { limits: 'Works from the text you provide and returns a written deliverable. Review facts and figures before you rely on them.', terms: 'Includes two revision rounds. Each revision needs a written reason. Output is text only.' };

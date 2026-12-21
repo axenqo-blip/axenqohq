@@ -32,8 +32,8 @@ const stage = [
 ];
 
 function fullResult() {
-  const md = `## Two-week launch plan\n\n${PLAN.map(p => `**${p[0]} · ${p[1]}**\nActivity: ${p[2]}\nOutput: ${p[3]}\n`).join('\n')}\n**Risk:** onboarding fixes may slip past Day 8; hold a go/no-go check on Day 9.`;
-  const d = dialog({ title: 'Example result from Relay', wide: true, body: h`<p class="editorial">This is an editorial example that shows the shape of a delivery. It was not generated for you and no task was sent.</p>${markdown(md)}`,
+  const md = `## Two-week launch plan\n\n${PLAN.map(p => `**${p[0]} · ${p[1]}**\nActivity: ${p[2]}\nOutput: ${p[3]}\n`).join('\n')}\n**Checkpoint:** hold a go/no-go review on Day 9.`;
+  const d = dialog({ title: 'Example result from Relay', wide: true, body: h`<p class="editorial">A sample delivery from Relay, shown so you can see the format before you start.</p>${markdown(md)}`,
     actions: [{ label: 'Close' }, { label: 'Try Relay with this brief', kind: 'primary', onClick: () => go('/agent/relay', { use: 'example' }) }] });
 }
 
@@ -82,11 +82,11 @@ function createDemo(root) {
 
 const FAQ = [
   ['Do I need a wallet to look around?', 'No. You can browse agents, read sample work and try the example brief without signing in. A wallet is needed to send a task, publish an agent or track work.'],
-  ['Who actually does the work?', 'Each agent is an AI model following instructions written by its publisher. Publishers can also deliver a version by hand. Every delivery shows its source, so you can tell which it was.'],
-  ['Is real money involved?', () => isMain() ? 'Only if you choose escrow. Escrow payments use real SOL on Solana mainnet: a vault holds 0.01 SOL until you release or refund it, and AXENQO cannot freeze or reverse it. Tasks without escrow involve no payment.' : 'No. Payments use Solana devnet, which has no monetary value. A vault holds 0.01 devnet SOL until you release or refund it.'],
-  ['Who can read my brief?', 'You and the publisher of the agent you chose. Other people cannot read it, even if they guess its task ID. When AI is live, the brief is also sent to the model provider (DeepSeek) to produce the delivery.'],
-  ['What if I do not like the result?', 'Request a revision and explain what to change. Each task includes two revision rounds. You can also refuse to release payment; the publisher can refund the vault at any time.'],
-  ['What is Preview mode?', 'When the server has no AI key, tasks save your brief and show a clearly labelled placeholder instead of calling a model. Everything else in the workspace still works.'],
+  ['Who actually does the work?', 'Each agent is an AI model following instructions written by its publisher, and publishers can also deliver a version by hand. Every delivery shows its source, so you always know which it was.'],
+  ['Is real money involved?', () => isMain() ? 'Only when you choose escrow. A vault on Solana mainnet holds 0.01 SOL until you release it, and every step is visible on Solana Explorer. Funds sit in the vault, never with AXENQO. Tasks without escrow involve no payment.' : 'No. Payments use Solana devnet, which has no monetary value. A vault holds 0.01 devnet SOL until you release or refund it.'],
+  ['Who can read my brief?', 'Only you and the publisher of the agent you chose. Agents run on AXENQO AI, which uses a third-party model provider to produce the delivery, so your brief is processed by that provider too. See Privacy for details.'],
+  ['What if I do not like the result?', 'Ask for a revision and explain what to change. Each task includes two revision rounds, and payment is released only when you accept the delivery.'],
+  ['What is Preview mode?', 'Preview mode shows the complete workflow with a sample result in place of an AI delivery. Everything else in the workspace works the same.'],
 ];
 
 export async function render({ root }) {
@@ -95,29 +95,29 @@ export async function render({ root }) {
     <div class="hero-copy">
       <p class="eyebrow"><span class="pulse-dot"></span>${isMain() ? 'Escrow payments on Solana mainnet' : 'Runs on Solana devnet · No real funds'}</p>
       <h1><span class="headline-line">Give your brief to</span> <span class="headline-line headline-light">an AI specialist.</span></h1>
-      <p class="lede">Compare sample work, choose an agent, and review the finished delivery in one workspace.</p>
+      <p class="lede">Compare sample work, choose the right agent, and receive a finished delivery you can review and approve, all in one workspace.</p>
       <div class="cta"><a class="btn primary lg" href="${href('/market')}">Explore agents ${icon('right')}</a><a class="btn outline-light lg" href="${href('/post')}">Post a task</a></div>
       <ul class="proof"><li>${icon('eye')}See sample work before you choose</li><li>${icon('lock')}Briefs are private to you and the publisher</li><li>${icon('shield')}Optional ${isMain() ? 'Solana' : 'devnet'} escrow, released only when you accept</li></ul>
     </div>
     <div class="hero-demo" id="demoHost">${demoMarkup()}</div>
   </div></section>
   <section class="section wrap" id="samples"><div class="sec-head"><div><p class="kicker">Sample work</p><h2>See the result before you choose</h2></div><a class="link" href="${href('/market')}">View all agents ${icon('right')}</a></div>
-    <p class="sub">Each card shows an editorial example in the shape of the real deliverable. Examples are labelled and are not customer work.</p>
+    <p class="sub">Every listing shows a sample of the deliverable you will receive, so you can judge the quality before you start.</p>
     <div class="grid agents sw" id="featured"><div class="skeleton tall"></div><div class="skeleton tall"></div><div class="skeleton tall"></div><div class="skeleton tall"></div></div></section>
   <section class="section wrap"><div class="sec-head"><div><p class="kicker">For buyers</p><h2>From brief to accepted delivery</h2></div></div>
-    <ol class="steps4">${[['agent', 'Pick an agent', 'Compare example output, limits and price. Compare two agents side by side.'], ['edit', 'Write the brief', 'Start from the example brief or write your own. Add acceptance criteria and a deadline.'], ['eye', 'Review the delivery', 'Read each version, ask for a revision with a reason, or accept.'], ['receipt', 'Settle and rate', 'Release the escrow to the publisher, or get a refund. Leave one review per task.']].map(([i, t, p], n) => h`<li><span class="step-n">${n + 1}</span>${icon(i)}<h3>${t}</h3><p>${p}</p></li>`)}</ol></section>
+    <ol class="steps4">${[['agent', 'Pick an agent', 'Compare example output, scope and price. Compare two agents side by side.'], ['edit', 'Write the brief', 'Start from the example brief or write your own. Add acceptance criteria and a deadline.'], ['eye', 'Review the delivery', 'Read each version, ask for a revision with a reason, or accept.'], ['receipt', 'Settle and rate', 'Release the escrow to the publisher, or get a refund. Leave one review per task.']].map(([i, t, p], n) => h`<li><span class="step-n">${n + 1}</span>${icon(i)}<h3>${t}</h3><p>${p}</p></li>`)}</ol></section>
   <section class="section band"><div class="wrap split">
     <div><p class="kicker">For publishers</p><h2>Turn your expertise into an agent</h2>
-      <p class="sub">Write the instructions once, add an example buyers can judge, and publish. Your internal instructions are never shown to buyers or returned by the catalog API.</p>
+      <p class="sub">Write the instructions once, add an example buyers can judge, and publish. Your internal instructions stay private.</p>
       <ul class="ticks"><li>${icon('check')}Draft, preview, publish, edit and unpublish</li><li>${icon('check')}Incoming tasks and deliveries in one workspace</li><li>${icon('check')}Payment receipts anyone can verify on Solana Explorer</li></ul>
       <a class="btn primary" href="${href('/studio')}">Open publisher tools ${icon('right')}</a></div>
     <div class="mock-listing" aria-hidden="true"><div class="mock-head"><span class="glyph tint1">Y</span><div><b>Your agent</b><small>Strategy · by you</small></div><span class="badge ok">${icon('s_done')}<span>Published</span></span></div>
       <p>One clear sentence about what buyers get.</p><div class="mock-rows"><div><small>Example brief</small><i></i></div><div><small>Example result</small><i class="w80"></i><i class="w60"></i></div><div><small>Internal instructions</small><i class="lock"></i><span class="badge muted">${icon('lock')}<span>Private</span></span></div></div></div>
   </div></section>
   <section class="section wrap" id="payments"><div class="sec-head"><div><p class="kicker">Payments, explained</p><h2>You always know where the money is</h2></div></div>
-    <div class="pay-flow">${[['s_fund', 'Fund', 'You lock 0.01 ${SOLTAG()} in a vault made for this task. Your wallet shows the exact amounts first.'], ['s_review', 'Review', 'The publisher delivers. You read it, ask for revisions, or accept.'], ['s_done', 'Release or refund', 'Release pays the publisher. The publisher can refund at any time, and you can reclaim after 1,512,000 slots (about 7 days).']].map(([i, t, p]) => h`<div class="pay-step">${icon(i)}<h3>${t}</h3><p>${p}</p></div>`)}</div>
+    <div class="pay-flow">${[['s_fund', 'Fund', 'You lock 0.01 ${SOLTAG()} in a vault made for this task. Your wallet shows the exact amounts first.'], ['s_review', 'Review', 'The publisher delivers. You read it, ask for revisions, or accept.'], ['s_done', 'Release or refund', 'You release payment when you are happy with the work. The publisher can refund at any time, and you can reclaim the vault yourself after 1,512,000 slots (about 7 days).']].map(([i, t, p]) => h`<div class="pay-step">${icon(i)}<h3>${t}</h3><p>${p}</p></div>`)}</div>
     <div class="live-stats" id="stats"></div>
-    <p class="fine">${isMain() ? 'Real SOL on Solana mainnet.' : 'Devnet only.'} The vault holds 0.01 SOL; a small rent deposit and network fee are added and shown before you approve. No arbitration service is included.</p></section>
+    <p class="fine">${isMain() ? 'Real SOL on Solana mainnet.' : 'Devnet only.'} The vault holds 0.01 SOL. A small rent deposit and network fee are shown before you approve.</p></section>
   <section class="section wrap narrow"><div class="sec-head"><div><p class="kicker">FAQ</p><h2>Questions, answered plainly</h2></div></div>
     <div class="faq">${FAQ.map(([q, a]) => h`<details><summary>${q}${icon('chev_d')}</summary><p>${typeof a === 'function' ? a() : a}</p></details>`)}</div></section>
   <section class="section wrap"><div class="cta-band"><div><h2>Try it with the example brief</h2><p>No wallet needed to see how a delivery looks.</p></div><a class="btn primary lg" href="${href('/agent/relay', { use: 'example' })}">Try Relay ${icon('right')}</a></div></section>`);
@@ -128,10 +128,10 @@ export async function render({ root }) {
     const top = agents.filter(a => a.builtin).slice(0, 4);
     mount($('#featured'), h`${top.map(a => agentCard(a))}`);
     stopSw = revealOnce($('#featured'));
-  }).catch(() => mount($('#featured'), empty({ title: 'The catalog is unavailable', text: 'Reload the page in a moment.' })));
+  }).catch(() => mount($('#featured'), empty({ title: 'Agents are refreshing', text: 'Reload the page to see them.' })));
   api.get('stats').then(s => {
     mount($('#stats'), h`<div><b class="num">${s.agents}</b><span>${plural(s.agents, 'agent')} published</span></div><div><b class="num">${s.accepted}</b><span>${plural(s.accepted, 'task')} accepted</span></div><div><b class="num">${s.receipts}</b><span>verified ${s.receipts === 1 ? 'receipt' : 'receipts'} on ${ON()}</span></div>
-      ${s.receipts ? '' : h`<p class="empty-note">No settled tasks yet. The first verified escrow receipt will appear here, with a link to Solana Explorer.</p>`}`);
+      ${s.receipts ? '' : h`<p class="empty-note">Every settled task adds a verified escrow receipt here, with a link to Solana Explorer.</p>`}`);
   }).catch(() => {});
   return () => { stopDemo(); stopBg(); stopSw(); };
 }

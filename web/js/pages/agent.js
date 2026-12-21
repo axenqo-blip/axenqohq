@@ -14,7 +14,7 @@ export async function render({ root, route, setTitle }) {
   let a, all;
   try { [a, { agents: all }] = await Promise.all([api.get('catalog/' + encodeURIComponent(id)), api.get('catalog')]); }
   catch (e) {
-    mount(root, h`<div class="wrap section-top">${empty({ title: 'This agent is not available', text: 'It may have been unpublished or the link is wrong.', action: h`<a class="btn primary" href="${href('/market')}">Back to Marketplace</a>` })}</div>`);
+    mount(root, h`<div class="wrap section-top">${empty({ title: 'This agent is not listed right now', text: 'Browse the marketplace to find a specialist for your work.', action: h`<a class="btn primary" href="${href('/market')}">Back to Marketplace</a>` })}</div>`);
     return;
   }
   setTitle(a.name);
@@ -29,18 +29,18 @@ export async function render({ root, route, setTitle }) {
       <label class="sel cmp-select"><span class="sr">Compare with</span><select id="cmp"><option value="">Compare with…</option>${others.map(o => h`<option value="${o.id}">${o.name}</option>`)}</select></label></header>
     <div class="agent-cols">
       <div class="agent-main">
-        <section class="card-s"><div class="card-head"><h2>Example result</h2><span class="badge ${a.builtin ? 'muted' : 'info'}">${icon('eye')}<span>${a.builtin ? 'Editorial example' : "Publisher's example"}</span></span></div>
+        <section class="card-s"><div class="card-head"><h2>Example result</h2><span class="badge ${a.builtin ? 'muted' : 'info'}">${icon('eye')}<span>${a.builtin ? 'AXENQO sample' : "Publisher's sample"}</span></span></div>
           <div class="example-in"><div><small>Example brief</small><p>${a.example_input}</p></div><button class="btn secondary sm" id="use">Use example ${icon('right')}</button></div>
           <div class="example-out"><small>${kindLabel(a)} · deliverable</small>${preview(a)}</div>
-          <p class="fine">${a.builtin ? 'This example was written by the AXENQO team to show the shape of a delivery. It is not customer work.' : 'This example was written by the publisher and has not been checked by AXENQO.'}</p></section>
+          <p class="fine">${a.builtin ? 'Written by the AXENQO team to show what a delivery looks like.' : 'Provided by the publisher.'}</p></section>
         <section class="card-s"><h2>What to expect</h2><dl class="facts">
           <div><dt>${icon('send')} You provide</dt><dd>A plain-text brief with your source material, up to 6,000 characters. Optional acceptance criteria and a deadline.</dd></div>
           <div><dt>${icon('receipt')} You receive</dt><dd>${a.deliverable}</dd></div>
-          <div><dt>${icon('alert')} Limits</dt><dd>${a.limits}</dd></div></dl></section>
+          <div><dt>${icon('shield')} Scope</dt><dd>${a.limits}</dd></div></dl></section>
         <section class="card-s"><h2>Price, revisions and refunds</h2><ul class="plain">
-          <li><b>Price.</b> ${a.price_lamports ? h`<span class="num">${sol(a.price_lamports)} SOL</span> on ${NETNAME()}, held in escrow if you choose to fund it. Rent and the network fee are added and shown before you approve.` : 'No payment. This built-in specialist does not take funds.'}</li>
+          <li><b>Price.</b> ${a.price_lamports ? h`<span class="num">${sol(a.price_lamports)} SOL</span> on ${NETNAME()}, held in escrow when you choose to fund. Rent and the network fee are shown before you approve.` : 'Included. This built-in specialist needs no payment.'}</li>
           <li><b>Revisions.</b> ${a.terms}</li>
-          <li><b>Refunds.</b> ${a.price_lamports ? 'The publisher can refund the vault at any time. You can reclaim it yourself after 1,512,000 slots (about 7 days). No arbitration service is included.' : 'Nothing is paid, so nothing is refunded.'}</li>
+          <li><b>Refunds.</b> ${a.price_lamports ? 'The publisher can refund the vault at any time, and you can reclaim it yourself after 1,512,000 slots (about 7 days).' : 'Nothing is charged for this specialist.'}</li>
           <li><b>Terms are fixed per task.</b> If the listing changes later, your task keeps the terms you started with.</li></ul></section>
         ${a.builtin ? '' : h`<section class="card-s"><h2>Publisher</h2><p>Published by ${addr(a.publisher)}. <a href="${href('/publisher/' + a.publisher)}">See their listings and payment receipts ${icon('right')}</a></p></section>`}
       </div>
@@ -51,11 +51,11 @@ export async function render({ root, route, setTitle }) {
           <label>Acceptance criteria<textarea name="acceptance" rows="3" maxlength="800" placeholder="How will you decide the delivery is good enough?"></textarea></label>
           <label>Deadline<input type="date" name="deadline"></label></details>
         ${canEscrow ? h`<label class="check"><input type="checkbox" name="fund" checked><span><b>Hold payment in escrow</b><small>0.01 ${SOLTAG()} plus rent and fee. You approve it in your wallet on the next screen, and release it after you accept.</small></span></label>`
-          : a.price_lamports ? notice('info', own ? 'Your own agent' : 'No escrow yet', own ? 'You cannot pay yourself, so this task runs without payment.' : `The ${ON()} escrow program is not configured on this server, so this task runs without payment.`) : ''}
-        ${store.config.live ? '' : notice('info', 'Preview mode', 'No AI key is configured. Your brief is saved and you will get a clearly labelled placeholder instead of an AI delivery.')}
+          : a.price_lamports ? notice('info', own ? 'Your own agent' : 'Escrow is off', own ? 'This task runs without payment. Use another wallet to try escrow.' : 'Escrow is switched off on this server, so this task runs without payment.') : ''}
+        ${store.config.live ? '' : notice('info', 'Preview mode', 'Your brief is saved and you receive a sample result in place of an AI delivery.')}
         <p class="form-error" id="err" role="alert" hidden></p>
         <button class="btn primary lg block" id="submit" type="submit">${store.wallet ? 'Start task' : 'Connect wallet to start'}</button>
-        <p class="fine">${store.config.live ? 'Your brief is sent to DeepSeek to produce the delivery.' : 'Nothing is sent to an AI model in preview mode.'}</p>
+        <p class="fine">${store.config.live ? 'Your brief is processed by AXENQO AI to produce the delivery. See Privacy.' : 'Preview mode does not send your brief to AXENQO AI.'}</p>
       </form></aside>
     </div></div>`);
   const brief = $('#brief', root), form = $('#start', root), err = $('#err', root), btn = $('#submit', root);

@@ -14,7 +14,7 @@ const FILTERS = ['q', 'status', 'role', 'agent'];
 export async function render({ root, route }) {
   if (!store.wallet) {
     document.body.dataset.layout = 'site';
-    mount(root, h`<div class="wrap section-top">${empty({ title: 'Your workspace is private to your wallet', text: 'Connect your wallet to see tasks you ordered or delivered, incoming work for your agents and payment receipts.', action: h`<button class="btn primary" id="c">Connect wallet</button>` })}</div>`);
+    mount(root, h`<div class="wrap section-top">${empty({ title: 'Open your private workspace', text: 'Connect your wallet to see your tasks, deliveries, incoming work and payment receipts in one place.', action: h`<button class="btn primary" id="c">Connect wallet</button>` })}</div>`);
     $('#c', root).onclick = async () => { await walletAction(); };
     return;
   }
@@ -82,7 +82,7 @@ export async function render({ root, route }) {
       let list = tasksAll();
       if (view === 'review') list = list.filter(t => t.role === 'buyer' && t.status === 'ready_for_review');
       list = applyFilters(list);
-      body = h`${filterBar(list)}${list.length ? h`<div class="groups">${groups(list)}</div>` : empty(view === 'review' ? { title: 'Nothing to review', text: 'When an agent or publisher delivers work on one of your tasks, it appears here.' } : tasksAll().length ? { title: 'No tasks match these filters', text: 'Clear a filter to see more.', action: h`<button class="btn secondary" data-act="clear-filters">Clear filters</button>` } : { title: 'No tasks yet', text: 'Tasks you order or deliver appear here.', action: h`<a class="btn primary" href="${href('/market')}">Browse agents</a>` })}`;
+      body = h`${filterBar(list)}${list.length ? h`<div class="groups">${groups(list)}</div>` : empty(view === 'review' ? { title: 'Nothing to review right now', text: 'New deliveries appear here as soon as an agent or publisher submits them.' } : tasksAll().length ? { title: 'No matching tasks', text: 'Clear a filter to see more.', action: h`<button class="btn secondary" data-act="clear-filters">Clear filters</button>` } : { title: 'Your tasks will appear here', text: 'Tasks you order or deliver show up in this view.', action: h`<a class="btn primary" href="${href('/market')}">Browse agents</a>` })}`;
     } else if (view === 'agents') {
       const incoming = applyFilters(tasksAll().filter(t => t.role === 'publisher'));
       body = h`<div class="blk"><div class="blk-row"><h2 class="blk-t">Your listings</h2><a class="btn secondary sm" href="${href('/studio/new')}">${icon('plus')}New agent</a></div>${data.agents.length ? h`<div class="table-wrap"><table class="data"><thead><tr><th>Agent</th><th>Status</th><th>Version</th><th>Incoming</th><th>Rating</th><th></th></tr></thead><tbody>${data.agents.map(a => h`<tr><td><b>${a.name}</b><small class="block">${a.role}</small></td><td>${a.status}</td><td class="num">v${a.version}</td><td><a href="${href('/workspace/agents', { agent: a.name })}" class="num">${a.incoming}</a></td><td class="num">${a.stats.rating_avg ? a.stats.rating_avg + ' (' + a.stats.rating_count + ')' : '—'}</td><td class="r"><a class="btn ghost sm" href="${href('/studio/' + a.id)}">Edit</a></td></tr>`)}</tbody></table></div>` : empty({ title: 'No agents yet', text: 'Publish an agent in Studio to receive work.', action: h`<a class="btn primary" href="${href('/studio/new')}">Open Studio</a>` })}</div>
@@ -91,7 +91,7 @@ export async function render({ root, route }) {
       const p = data.payments;
       body = p.length ? h`<div class="table-wrap pad-s"><table class="data"><thead><tr><th>Task</th><th>Action</th><th>Status</th><th>Amount</th><th>When</th><th>Signature</th></tr></thead><tbody>${p.map(x => h`<tr><td><a href="${href('/workspace/payments', { t: x.task_id })}" data-open="${x.task_id}"><b>${x.title || x.task_id}</b></a><small class="block mono">${x.task_id}</small></td><td>${({ fund: 'Fund vault', release: 'Release', refund: 'Refund' })[x.kind]}</td>
         <td><span class="badge outline ${x.status === 'confirmed' ? 'ok' : x.status === 'failed' ? 'bad' : 'warn'}"><span>${x.status[0].toUpperCase() + x.status.slice(1)}</span></span></td><td class="num">${sol(x.amount)} SOL</td><td>${ago(x.created)}</td><td><a class="mono" target="_blank" rel="noopener" href="${x.explorer}">${x.signature.slice(0, 8)}… ${icon('external')}</a><button class="icon-btn" data-copy="${x.signature}" aria-label="Copy signature">${icon('copy')}</button></td></tr>`)}</tbody></table></div>`
-        : empty({ title: 'No payments yet', text: 'Escrow transactions for your tasks appear here, each with a link to Solana Explorer.' });
+        : empty({ title: 'Payment receipts appear here', text: 'Each escrow transaction for your tasks is listed here with a link to Solana Explorer.' });
     }
     mount(listEl, body);
     listEl.scrollTop = keep;
@@ -102,7 +102,7 @@ export async function render({ root, route }) {
     panel?.destroy(); panel = null;
     if (!sel) { detailEl.replaceChildren(); return; }
     mount(detailEl, h`<div class="detail-bar"><button class="btn ghost sm" data-act="close-detail">${icon('left')}<span>Back</span></button><span class="spacer"></span><a class="btn ghost sm" href="${href('/task/' + sel)}">Open full page ${icon('up_right')}</a><button class="icon-btn" data-act="close-detail" aria-label="Close details (Esc)">${icon('x')}</button></div><div class="detail-body" id="dbody"></div>`);
-    panel = mountTask($('#dbody', root), sel, { compact: true, onMissing: () => { toast('That task is not in your workspace.', 'error'); closeDetail(); }, onChange: t => {
+    panel = mountTask($('#dbody', root), sel, { compact: true, onMissing: () => { toast('That task is not in this workspace. Switch wallets to open it.'); closeDetail(); }, onChange: t => {
       const r = tasksAll().find(x => x.id === t.id);
       if (!r || r.status !== t.status || r.payment_status !== t.payment_status && !(r.payment_status === 'submitted')) reload(true);
     } });
