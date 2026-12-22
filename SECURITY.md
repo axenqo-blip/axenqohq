@@ -14,7 +14,7 @@ Include what you found, how to reproduce it, and the impact you expect. We will 
 
 ## Known status
 
-- The escrow program is hand-assembled and has **not had an independent audit**. Findings from our own adversarial suite and the fixes are recorded in [docs/MAINNET-READINESS.md](docs/MAINNET-READINESS.md).
+- Security-first development: the escrow implementation has undergone automated testing, adversarial testing, and real-funds mainnet validation. Independent security review remains a priority before broader scaling. No independent audit has been completed to date. The program is hand-assembled. Findings from our own adversarial suite and the fixes are recorded in [docs/MAINNET-READINESS.md](docs/MAINNET-READINESS.md).
 - Mainnet exposure is capped by configuration and new funding can be paused without a restart.
 - Secrets (RPC keys, AI keys) live only in the server environment. If you find one in this repository, report it privately right away.
 

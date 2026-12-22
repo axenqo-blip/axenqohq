@@ -1,6 +1,6 @@
 # AXENQO mainnet readiness
 
-Current mode: local application, escrow deployed and exercised on Solana devnet (fund, release, publisher refund confirmed on-chain), no live mainnet funds. Program ID and evidence: see README. Devnet no longer accepts sBPF v0, so the escrow is built as sBPF v3.
+Current mode: **production on Solana mainnet** at https://axenqo.xyz. Mainnet escrow is operational, with public funding enabled. Fund, release, and refund flows have been validated with real SOL transactions. The escrow was also exercised end to end on devnet. Security-first development: the escrow implementation has undergone automated testing, adversarial testing, and real-funds mainnet validation. Independent security review remains a priority before broader scaling. No independent audit has been completed to date. Program ID and evidence: see README and the records below. Devnet no longer accepts sBPF v0, so the escrow is built as sBPF v3.
 
 ## Verified locally
 - Marketplace, task/offer workflow, publisher Studio, revisions, reviews, wallet authentication, privacy and receipt verification: run `python -B test_accounts.py`.
@@ -39,7 +39,7 @@ Read-only preflight on 2026-12-21 with the current binary: mainnet genesis confi
 5. Fill `.env` with the program id, authority and RPC; start with `AXENQO_MAX_OPEN_VAULTS` small (5); do one owner-funded real test vault (0.01 SOL): fund, release and refund; raise the limit only after reconciling.
 
 ## Mainnet deployment record (2026-12-21)
-Program `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` deployed by the owner with `devnet/mainnet_deploy.py --network mainnet` (5 transactions, all finalized, no errors). Verified from two RPC endpoints: genesis hash is mainnet, program executable and owned by BPFLoaderUpgradeable, 2,064 program bytes with sha256 `3bafbed2e29137687f85b4446139d9118172a387587bc349593fb2d53bf780b7`, identical to `devnet/axenqo.so`. Upgrade authority: the single deployer wallet `EcbXi9XoRnKNfGshedS6ueKtovENJMN1koK25xj9Ycaj` (not yet handed over; a deliberate choice for the limited-exposure phase). Risk: that one key can replace the program, and the program is unaudited. Hand the authority to a multisig or make it immutable (`none`, permanent) before any public promotion or real user funds. The AXENQO server is not publicly hosted. Still open: public https origin, lawyer review, hosting and backups, authority handover, and the refund and reclaim paths with real funds (see the test record below).
+Program `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` deployed by the owner with `devnet/mainnet_deploy.py --network mainnet` (5 transactions, all finalized, no errors). Verified from two RPC endpoints: genesis hash is mainnet, program executable and owned by BPFLoaderUpgradeable, 2,064 program bytes with sha256 `3bafbed2e29137687f85b4446139d9118172a387587bc349593fb2d53bf780b7`, identical to `devnet/axenqo.so`. Upgrade authority: the single deployer wallet `EcbXi9XoRnKNfGshedS6ueKtovENJMN1koK25xj9Ycaj` (not yet handed over; a deliberate choice for the limited-exposure phase). Risk: that one key can replace the program, and the program is unaudited. Hand the authority to a multisig or make it immutable (`none`, permanent) before any public promotion or real user funds. At the time of deployment the server was not yet publicly hosted; it has since gone live at https://axenqo.xyz (see the production record below). Still open as priorities for broader scaling: authority handover, lawyer review of the Terms and privacy text, and buyer reclaim with real funds.
 
 ## First real-funds test on mainnet (2026-12-21)
 Run by the owner on a local server (`AXENQO_MAINNET_LOCAL_TEST=1`, loopback only, `AXENQO_MAX_OPEN_VAULTS=1`) with an authenticated mainnet RPC (the key stays on the server; the browser reads through the read-only `/api/rpc` relay). The buyer wallet was the deployer wallet; the publisher was a different wallet. The owner signed every transaction in Phantom after checking the amounts on screen.
@@ -65,3 +65,14 @@ Same setup as above. Task `AXQ-3PVD0TJP` (agent Echo Test, 0.01 SOL). The buyer 
 The full reward returned to the buyer. Only the rent stays in the receipt account, as designed.
 
 Not yet exercised with real funds: buyer reclaim after 1,512,000 slots (about 7 days; covered in local chain tests). The audit reference used for the tests states that there is no external audit.
+
+## Production status (2026-12-22)
+Verified against the live endpoints at https://axenqo.xyz: `/api/config` reports `network: mainnet`, `real_funds: true`, `funding_paused: false`, program `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR`, price 10,000,000 lamports and 1,512,000 refund slots; `/api/escrow/quote` returns a total of 10,522,575 lamports (0.01 SOL, 517,575 rent, 5,000 fee).
+
+Mainnet escrow is operational, with public funding enabled. Fund, release, and refund flows have been validated with real SOL transactions.
+
+Production release transaction (finalized, no error, slot 484,302,646): https://explorer.solana.com/tx/r27hQ6wrGJm6yFYCQEqy4PkhrtrGLfHZVJxLqhjgNiXWaVDLKGXRBD6KYCvLUY7nsWgaoobGj3EVr4Hasqh34Hq The escrow program was invoked; the vault went from 10,517,575 to 517,575 lamports (the rent stays as the receipt) and the publisher received exactly 10,000,000 lamports.
+
+Security-first development: the escrow implementation has undergone automated testing, adversarial testing, and real-funds mainnet validation. Independent security review remains a priority before broader scaling. No independent audit has been completed to date.
+
+Risk disclosures that still apply: the escrow program is hand-assembled; the upgrade authority is still the single deployer wallet (not handed over), so that key can replace the program; buyer reclaim after 1,512,000 slots has been covered by local-chain tests but not yet exercised with real funds; and the Terms and privacy text are a first draft pending legal review. Safeguards remain in place: the vault cap, the pause switch and the seven startup gates.

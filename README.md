@@ -17,8 +17,9 @@ Buyers compare sample work, send a brief, review the delivery, ask for revisions
 | Program bytes | `devnet/axenqo.so`, sha256 `3bafbed2e29137687f85b4446139d9118172a387587bc349593fb2d53bf780b7` |
 | Devnet program | `EHpHzLhxDBacESmLWCi7Wprm3VWM28mx2N4gwT9YK1Uo` (same bytes) |
 | Verified | Fund, release, publisher refund (devnet); fund, release and publisher refund with real funds (mainnet, 2026-12-21). Buyer reclaim after 1,512,000 slots is covered by local-chain tests |
-| Audit | **No independent audit yet.** See [docs/MAINNET-READINESS.md](docs/MAINNET-READINESS.md) |
-| Hosted app | Funding is switched off while the program and legal review are pending; browsing, Studio and tasks without escrow work |
+| Production | Mainnet escrow is operational, with public funding enabled. Fund, release, and refund flows have been validated with real SOL transactions. Production release transaction: [r27hQ6wr…Hasqh34Hq](https://explorer.solana.com/tx/r27hQ6wrGJm6yFYCQEqy4PkhrtrGLfHZVJxLqhjgNiXWaVDLKGXRBD6KYCvLUY7nsWgaoobGj3EVr4Hasqh34Hq) |
+| Security and audit | Security-first development: the escrow implementation has undergone automated testing, adversarial testing, and real-funds mainnet validation. Independent security review remains a priority before broader scaling. No independent audit has been completed to date. See [docs/MAINNET-READINESS.md](docs/MAINNET-READINESS.md) |
+| Hosted app | Live at [axenqo.xyz](https://axenqo.xyz) on Solana mainnet with real SOL. Exposure is capped by configuration and new funding can be paused without a restart |
 
 The deployed bytes can be checked by anyone: read the program account from any mainnet RPC and compare its sha256 with the value above.
 
@@ -86,4 +87,4 @@ One container, one volume, one domain. Step by step: [docs/DEPLOYMENT.md](docs/D
 
 ## License
 
-[MIT](LICENSE). The software is provided as is, without warranty. The escrow program has not had an independent audit; read [docs/MAINNET-READINESS.md](docs/MAINNET-READINESS.md) before you rely on it or deploy it.
+[MIT](LICENSE). The software is provided as is, without warranty. No independent audit has been completed to date; read [docs/MAINNET-READINESS.md](docs/MAINNET-READINESS.md) before you rely on it or deploy it.
