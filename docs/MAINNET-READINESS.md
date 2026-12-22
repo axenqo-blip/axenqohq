@@ -3,11 +3,12 @@
 Current mode: **production on Solana mainnet** at https://axenqo.xyz. Mainnet escrow is operational, with public funding enabled. Fund, release, and refund flows have been validated with real SOL transactions. The escrow was also exercised end to end on devnet. Security-first development: the escrow implementation has undergone automated testing, adversarial testing, and real-funds mainnet validation. Independent security review remains a priority before broader scaling. No independent audit has been completed to date. Program ID and evidence: see README and the records below. Devnet no longer accepts sBPF v0, so the escrow is built as sBPF v3.
 
 ## Verified locally
+The sections below are dated records; the section **Current production status** at the end is the authoritative present state.
 - Marketplace, task/offer workflow, publisher Studio, revisions, reviews, wallet authentication, privacy and receipt verification: run `python -B test_accounts.py`.
 - Solana sBPF deployment, funding, release, publisher refund and timed buyer refund: `cd devnet` then `python -I -B start.py --test` (synthetic wallets only).
 - Task seed compatibility: a real AXQ task ID is hashed to exactly 32 ASCII bytes, matching the contract ABI. A transaction must include the exact escrow instruction and accounts to establish a receipt.
 
-## Stage A results (local work, no funds, mainnet NOT enabled)
+## Stage A results (historical, 2026-12-21: local work before mainnet was enabled)
 - **Adversarial suite**: `python -I -B devnet/attack_tests.py [binary] [--strict]` (33 cases: init, rent floor, release, refund, overflow, double settlement, account isolation, lamport conservation). The current binary passes all 33 under `--strict`; the previous binary (`devnet/legacy/axenqo-v3-original.so`) passes 30 and shows 3 hardening gaps. `--strict` makes gaps fail, so the same suite is the acceptance test for any rewritten program.
 - **Finding 1, funds lock (FIXED in `devnet/axenqo.so`, 2,064 bytes, sha256 `3bafbed2e29137687f85b4446139d9118172a387587bc349593fb2d53bf780b7`)**: (history)  Init only checks that the vault holds at least the reward, not reward plus rent. A vault short of that by even 1 lamport initialises, but release, seller refund and buyer reclaim then all fail with `InsufficientFundsForRent`. The fix: Init now reads the Rent sysvar through `sol_get_rent_sysvar` (never hard-coded: the cluster is 517,575 lamports for 73 bytes, LiteSVM 1,398,960) and requires lamports >= reward + rent_exempt(73); an exemption threshold other than 1.0 or 2.0 is refused. The suite is now 33 cases and the new binary passes `--strict` (33/33); the previous binary is kept as `devnet/legacy/axenqo-v3-original.so` and still shows 3 gaps. The fixed binary was deployed to devnet as a new program `EHpHzLhxDBacESmLWCi7Wprm3VWM28mx2N4gwT9YK1Uo` (2026-12-21) and verified through the owner's wallet and independent RPC reads: bytes identical, fund at reward + real rent (10,517,575 lamports), release, and seller refund all confirmed; the old program `3tVoNX…` remains as history and `devnet/program-id.txt` now points to the new one. Server mitigation already in place: a fund is only accepted as confirmed when the vault holds reward + current rent (regression test `test_underfunded_vault_is_never_accepted_as_funded`). That protects AXENQO users, not someone who talks to the program directly.
 - **Finding 2, stale source**: `devnet/legacy/escrow-c-reference/src/axenqo/axenqo.c` writes status 2 for both release and refund, but the deployed binary (built by `devnet/assemble.py`) writes 2 for release and 3 for refund. The C file is not the source of the deployed program and must not be cited as such. The reproducible source is `devnet/assemble.py` (now including the rent fix); `devnet/legacy/escrow-c-reference/src/axenqo/axenqo.c` stays stale and unaudited.
@@ -29,7 +30,7 @@ The owner can run `Start AXENQO Live AI.cmd` and type the AI API key privately. 
 
 Official resource: https://solana.com/developers/docs/tools/production-readiness
 
-## Mainnet launch sequence (prepared 2026-12-21, nothing executed)
+## Mainnet launch sequence (historical: prepared 2026-12-21, before deployment; executed since, see the records below)
 Template: `.env.mainnet.example` (public values only; the program sha256 is already filled: `3bafbed2…780b7`). Dry check of the seven gates, no server, no files written: `AXENQO_NETWORK=mainnet python -I -B -c "from axenqo import config; print(config.mainnet_problems())"` (today: all seven open).
 Read-only preflight on 2026-12-21 with the current binary: mainnet genesis confirmed, sBPF v3 active and v0/v1/v2 deployment disabled, vault rent 517,575 lamports (0.000518 SOL), buyer funds at least 0.010518 SOL plus fee, deployment needs about 0.011947 SOL at the peak in the deployer wallet and keeps about 0.006208 SOL. Re-run `python -I -B devnet/mainnet_preflight.py` right before deploying.
 1. Owner decisions: upgrade authority (multisig address or `none`), audit reference (write the truth), a dedicated deployer wallet (new, clean, about 0.02 SOL).
@@ -38,10 +39,10 @@ Read-only preflight on 2026-12-21 with the current binary: mainnet genesis confi
 4. Deploy: owner signs each transaction personally. Tool: `python -I -B devnet/mainnet_deploy.py --network devnet|mainnet` (a network is mandatory; `AXENQO_MAINNET_RPC` sets an https endpoint). It is separate from the proven devnet tool, pins the binary sha256, checks the genesis hash and the deployer balance, simulates each transaction, resumes interrupted uploads, verifies the on-chain bytes, then offers the permanent upgrade-authority step (multisig address, or `none` = immutable) behind a typed confirmation, and finally prints the three `AXENQO_MAINNET_*` values for `.env`. It writes no file and never sees a key. Tests: `python -I -B devnet/test_mainnet_tool.py` (10 cases on a local chain). The tool was proven on a local chain (10 cases) and on a read-only mainnet preflight; the owner chose to skip a separate devnet rehearsal of this tool, so the authority-handover step has only been exercised on the local chain. The program has no upgrade headroom (data size equals the binary): a larger future binary needs a new program.
 5. Fill `.env` with the program id, authority and RPC; start with `AXENQO_MAX_OPEN_VAULTS` small (5); do one owner-funded real test vault (0.01 SOL): fund, release and refund; raise the limit only after reconciling.
 
-## Mainnet deployment record (2026-12-21)
+## Mainnet deployment record (historical, 2026-12-21)
 Program `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` deployed by the owner with `devnet/mainnet_deploy.py --network mainnet` (5 transactions, all finalized, no errors). Verified from two RPC endpoints: genesis hash is mainnet, program executable and owned by BPFLoaderUpgradeable, 2,064 program bytes with sha256 `3bafbed2e29137687f85b4446139d9118172a387587bc349593fb2d53bf780b7`, identical to `devnet/axenqo.so`. Upgrade authority: the single deployer wallet `EcbXi9XoRnKNfGshedS6ueKtovENJMN1koK25xj9Ycaj` (not yet handed over; a deliberate choice for the limited-exposure phase). Risk: that one key can replace the program, and the program is unaudited. Hand the authority to a multisig or make it immutable (`none`, permanent) before any public promotion or real user funds. At the time of deployment the server was not yet publicly hosted; it has since gone live at https://axenqo.xyz (see the production record below). Still open as priorities for broader scaling: authority handover, lawyer review of the Terms and privacy text, and buyer reclaim with real funds.
 
-## First real-funds test on mainnet (2026-12-21)
+## First real-funds test on mainnet (historical, 2026-12-21)
 Run by the owner on a local server (`AXENQO_MAINNET_LOCAL_TEST=1`, loopback only, `AXENQO_MAX_OPEN_VAULTS=1`) with an authenticated mainnet RPC (the key stays on the server; the browser reads through the read-only `/api/rpc` relay). The buyer wallet was the deployer wallet; the publisher was a different wallet. The owner signed every transaction in Phantom after checking the amounts on screen.
 
 | Step | Evidence |
@@ -54,7 +55,7 @@ Total cost to the owner: 0.01 SOL to the publisher (the owner's own second walle
 
 Found and fixed during this test, before any funds moved: in mainnet mode the browser's content-security policy only allowed the devnet endpoint and the page called the public mainnet RPC directly. Mainnet reads now go through the server (`/api/rpc`, three read-only methods, address and size checks, same-origin only) and the policy allows the page's own origin only.
 
-## Real-funds refund test on mainnet (2026-12-21)
+## Real-funds refund test on mainnet (historical, 2026-12-21)
 Same setup as above. Task `AXQ-3PVD0TJP` (agent Echo Test, 0.01 SOL). The buyer funded the vault, then the publisher wallet refunded it. The owner signed both transactions in Phantom.
 
 | Step | Evidence |
@@ -66,7 +67,7 @@ The full reward returned to the buyer. Only the rent stays in the receipt accoun
 
 Not yet exercised with real funds: buyer reclaim after 1,512,000 slots (about 7 days; covered in local chain tests). The audit reference used for the tests states that there is no external audit.
 
-## Production status (2026-12-22)
+## Current production status (2026-12-22)
 Verified against the live endpoints at https://axenqo.xyz: `/api/config` reports `network: mainnet`, `real_funds: true`, `funding_paused: false`, program `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR`, price 10,000,000 lamports and 1,512,000 refund slots; `/api/escrow/quote` returns a total of 10,522,575 lamports (0.01 SOL, 517,575 rent, 5,000 fee).
 
 Mainnet escrow is operational, with public funding enabled. Fund, release, and refund flows have been validated with real SOL transactions.

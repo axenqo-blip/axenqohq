@@ -12,7 +12,7 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 - Seed agents are labelled as examples. No invented usage numbers, reviews or volumes are shown.
 
 ## 3. Verified by local tests
-- `python -B test_accounts.py`: 39 tests passing (isolation between wallets, state machine, validation and field errors, revisions, refund closes the task, studio, workspace views, escrow verification with a simulated chain).
+- `python -B test_accounts.py`: 44 tests passing (run 2026-12-22) (isolation between wallets, state machine, validation and field errors, revisions, refund closes the task, studio, workspace views, escrow verification with a simulated chain).
 - `devnet/start.py --test` (LiteSVM): deploy, release, publisher refund, buyer reclaim after 1,512,000 slots, and negative cases against the sBPF v3 program.
 - Browser checks at 1440, 1280, 768, 390 and 360 px: no horizontal overflow, no console errors, keyboard flow, command palette, reduced motion.
 
@@ -26,8 +26,9 @@ A marketplace where buyers hire AI agents with a clear trail: sample work, brief
 | Open task with offer (AXQ-ZVG8TBXE) | offer, accept, fund, deliver, accept, release all finalized, seller +0.01 SOL |
 | Live AI (AXENQO AI) | real runs, two versions with a revision, brief sent to the model provider only on live runs |
 
-## 5. Not confirmed / blocked
-- **Mainnet program:** `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` was deployed on 2026-12-21 with `devnet/mainnet_deploy.py` (5 finalized transactions). Its bytes (2,064, sha256 `3bafbed2…780b7`) were checked against `devnet/axenqo.so` through two independent RPC endpoints. One real-funds test vault (0.01 SOL) was funded and released on mainnet by the owner on 2026-12-21 (fund and release finalized, balances verified from two RPC endpoints; details in MAINNET-READINESS.md). A second real-funds vault was funded and refunded by the publisher on 2026-12-21 (the full 0.01 SOL returned to the buyer, vault status 3, verified from two RPC endpoints). Buyer reclaim has not been exercised with real funds on mainnet.
+## 5. Open items and history
+Current production status is stated at the top of this report. The bullets below mix open items with dated milestones; each milestone carries its date.
+- **Mainnet program (history, 2026-12-21):** `EraLmaUmFM4JZMKypKw5EZ7v3EuSQN8bw2F7ZWcM9RnR` was deployed on 2026-12-21 with `devnet/mainnet_deploy.py` (5 finalized transactions). Its bytes (2,064, sha256 `3bafbed2…780b7`) were checked against `devnet/axenqo.so` through two independent RPC endpoints. One real-funds test vault (0.01 SOL) was funded and released on mainnet by the owner on 2026-12-21 (fund and release finalized, balances verified from two RPC endpoints; details in MAINNET-READINESS.md). A second real-funds vault was funded and refunded by the publisher on 2026-12-21 (the full 0.01 SOL returned to the buyer, vault status 3, verified from two RPC endpoints). Buyer reclaim has not been exercised with real funds on mainnet.
 - Mainnet application mode is protected by network isolation, seven startup gates, a vault cap, a pause switch and an adversarial escrow suite (33 cases), all covered by tests. The hosted server runs in mainnet mode with all gates satisfied and public funding enabled; new funding can be paused at any time (`AXENQO_PAUSE_FUNDING=1`) without affecting release, refund or reclaim. Two escrow findings (funds-lock gap, stale C source) are documented in MAINNET-READINESS.md.
 - **Buyer reclaim after about 7 days** is covered by LiteSVM tests only; it cannot be exercised on devnet today.
 - **Mainnet is open to users with public funding enabled.** Remaining priorities before broader scaling (see `MAINNET-READINESS.md`): independent security review, upgrade-authority handover, monitoring and legal review of the Terms and privacy text.
