@@ -378,6 +378,13 @@ class Handler(BaseHTTPRequestHandler):
         path = url.path
         if method == "GET" and path == "/health":
             return self.send_json(200, {"ok": True})   # liveness probe for the host; touches nothing
+        # www is not an allowed origin (wallet sign-in and every write would be refused), so send readers to the real one.
+        origin = config.origin()
+        if method == "GET" and self.path.startswith("/") and (request_host(self.headers) or "").lower() == "www." + urlparse(origin).netloc:
+            self.send_response(301)
+            self.send_header("Location", origin + self.path)
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
         ip = client_ip(self.headers, self.client_address[0])
         if method == "GET" and not path.startswith("/api/"):
             return self.static(path)

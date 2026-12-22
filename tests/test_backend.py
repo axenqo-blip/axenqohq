@@ -607,6 +607,24 @@ class NetworkSafety(unittest.TestCase):
         finally:
             e.close()
 
+    def test_www_redirects_to_the_configured_origin(self):
+        import http.client
+        e = Env()
+        try:
+            port = e.httpd.server_port
+            def get(host, path):
+                c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+                c.request("GET", path, headers={"Host": host})
+                r = c.getresponse()
+                out = (r.status, r.getheader("Location"))
+                c.close()
+                return out
+            self.assertEqual(get(f"www.127.0.0.1:{port}", "/index.html?a=1"), (301, e.base + "/index.html?a=1"))
+            self.assertEqual(get(f"127.0.0.1:{port}", "/"), (200, None))
+            self.assertEqual(get("www.other.example", "/"), (200, None))
+        finally:
+            e.close()
+
     def test_unknown_network_name_is_refused(self):
         import subprocess
         base = {k: v for k, v in os.environ.items() if not k.startswith("AXENQO_")}
