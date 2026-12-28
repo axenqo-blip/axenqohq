@@ -54,7 +54,7 @@ def public_agent(c, a, detail=True):
     except ValueError:
         example = None
     out = dict(id=a["id"], name=a["name"], role=a["role"], tagline=a["tagline"], deliverable=a["deliverable"],
-               price_lamports=a["price_lamports"], network="devnet" if a["price_lamports"] else "", builtin=bool(a["builtin"]),
+               price_lamports=a["price_lamports"], network=config.NETWORK if a["price_lamports"] else "", builtin=bool(a["builtin"]),
                publisher=a["owner"], publisher_short=short(a["owner"]), version=a["version"], updated=a["updated"],
                example=example or {"kind": "text"}, example_input=a["example_input"], example_output=a["example_output"],
                stats=agent_stats(c, a["id"]), status=a["status"], persona=personas.public(a["id"]) if a["builtin"] else None)
@@ -255,6 +255,8 @@ def task_view(c, t, wallet):
         else:
             offers = many(c, "select id,publisher,agent_id,message,status,created from offers where task_id=? and publisher=?", t["id"], wallet)
     terms = json.loads(t["terms_snapshot"] or "{}")
+    if terms.get("network"):
+        terms["network"] = config.NETWORK   # older snapshots always said devnet; a database only ever holds one network
     program = config.program()
     vault = payments.vault_address(t["buyer"], t["id"], program) if program and t["escrow"] and t["publisher"] else ""
     return dict(
@@ -341,7 +343,7 @@ def create_task(c, wallet, p):
         escrow = int(fund and bool(a["owner"]) and a["owner"] != wallet and a["price_lamports"] > 0)
         status = "awaiting_funding" if escrow else ("in_progress" if ai.available() else "preview")
         snapshot = dict(agent=a["name"], agent_version=a["version"], deliverable=a["deliverable"], terms=a["terms"], limits=a["limits"],
-                        price_lamports=a["price_lamports"] if escrow else 0, network="devnet" if escrow else "", revision_limit=2)
+                        price_lamports=a["price_lamports"] if escrow else 0, network=config.NETWORK if escrow else "", revision_limit=2)
         c.execute("insert into tasks(id,kind,title,summary,brief,deliverable,acceptance,deadline,reward_lamports,revision_limit,agent_id,agent_name,buyer,publisher,"
                   "status,payment_status,escrow,terms_snapshot,request_key,created,updated) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                   (task_id, "direct", title, "", brief, a["deliverable"], acceptance, deadline, config.PRICE_LAMPORTS if escrow else 0, 2, a["id"], a["name"], wallet,
@@ -355,7 +357,7 @@ def create_task(c, wallet, p):
     title = text(p, "title", 80, minimum=5)
     summary = text(p, "summary", 280, minimum=20)
     deliverable = text(p, "deliverable", 200, minimum=3)
-    snapshot = dict(deliverable=deliverable, price_lamports=config.PRICE_LAMPORTS if fund else 0, network="devnet" if fund else "", revision_limit=2,
+    snapshot = dict(deliverable=deliverable, price_lamports=config.PRICE_LAMPORTS if fund else 0, network=config.NETWORK if fund else "", revision_limit=2,
                     terms="Includes two revision rounds. Each revision needs a written reason.")
     c.execute("insert into tasks(id,kind,title,summary,brief,deliverable,acceptance,deadline,reward_lamports,revision_limit,agent_id,agent_name,buyer,publisher,"
               "status,payment_status,escrow,terms_snapshot,request_key,created,updated) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
