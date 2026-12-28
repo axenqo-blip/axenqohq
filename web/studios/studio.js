@@ -173,10 +173,13 @@ function createRenderer(){
   const v=shader(gl.VERTEX_SHADER,vs),f=shader(gl.FRAGMENT_SHADER,fs);if(!v||!f)return null;const program=gl.createProgram();gl.attachShader(program,v);gl.attachShader(program,f);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;gl.useProgram(program);gl.deleteShader(v);gl.deleteShader(f);
   const data=[];const sub=(a,b)=>a.map((v,i)=>v-b[i]);const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
   function tri(a,b,c,n,face){const normal=n||unit(cross(sub(b,a),sub(c,a)));for(const p of [a,b,c])data.push(...p,...normal,face)}
-  // Original AXENQO mark-dark.svg: three exact, independent wedges.
-  const shapes=[[[0,34],[18.5,2],[26,2],[7.5,34]],[[14,34],[23,18],[32,34]],[[27,12],[31,5],[42,25],[38,33]]];
-  for(const raw of shapes){const pts=raw.map(([x,y])=>[(x-21)/15.1,(18-y)/15.1]);const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;
-    const inset=pts.map(([x,y])=>[cx+(x-cx)*.87,cy+(y-cy)*.87]);const front=inset.map(([x,y])=>[x,y,.185]),back=inset.map(([x,y])=>[x,y,-.185]),outerF=pts.map(([x,y])=>[x,y,.112]),outerB=pts.map(([x,y])=>[x,y,-.112]);
+  // The two strokes of mark-dark.svg (viewBox 365 x 255), clockwise and convex.
+  const shapes=[[[143,0],[226,0],[223,22],[222,28.5],[219,35],[100,255],[0,255]],[[215,68],[265,68],[279,80],[365,255],[245,255],[180,133]]];
+  // Moves every edge inward by the same distance, so the bevel is even on long and short sides alike.
+  const insetBy=(pts,d)=>pts.map((p,i)=>{const n=pts.length,a=pts[(i+n-1)%n],b=pts[(i+1)%n],e=(u,v)=>{const l=Math.hypot(v[0]-u[0],v[1]-u[1]);return[-(v[1]-u[1])/l,(v[0]-u[0])/l]},m=e(a,p),k=e(p,b),q=d/(1+m[0]*k[0]+m[1]*k[1]);return[p[0]+(m[0]+k[0])*q,p[1]+(m[1]+k[1])*q]});
+  const place=([x,y])=>[(x-182.5)/134,(127.5-y)/134+.06];
+  for(const raw of shapes){const pts=raw.map(place);const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+    const inset=insetBy(raw,10).map(place);const front=inset.map(([x,y])=>[x,y,.185]),back=inset.map(([x,y])=>[x,y,-.185]),outerF=pts.map(([x,y])=>[x,y,.112]),outerB=pts.map(([x,y])=>[x,y,-.112]);
     for(let j=1;j<pts.length-1;j++){tri(front[0],front[j],front[j+1],[0,0,1],0);tri(back[0],back[j+1],back[j],[0,0,-1],0)}
     function quad(a,b,c,d,center,face){let n=unit(cross(sub(b,a),sub(c,a)));const mid=a.map((x,i)=>(x+b[i]+c[i]+d[i])/4);if(dot(n,sub(mid,center))<0)n=n.map(x=>-x);tri(a,b,c,n,face);tri(a,c,d,n,face)}
     for(let i=0;i<pts.length;i++){const j=(i+1)%pts.length;quad(outerF[i],outerF[j],outerB[j],outerB[i],[cx,cy,0],.4);quad(front[i],front[j],outerF[j],outerF[i],[cx,cy,0],1);quad(outerB[i],outerB[j],back[j],back[i],[cx,cy,0],1)}

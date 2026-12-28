@@ -7,22 +7,20 @@
 .btn.block { width: 100%; }
 .btn.primary { background: var(--forest-700); color: #fff; }
 .btn.primary:hover:not(:disabled) { background: var(--forest-600); }
-.dark .btn.primary, .on-dark .btn.primary, .cta-band .btn.primary { background: var(--lime-400); color: var(--forest-900); }
-.dark .btn.primary:hover, .cta-band .btn.primary:hover { background: var(--lime-300); }
 .btn.secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
 .btn.secondary:hover:not(:disabled) { background: var(--cream-50); border-color: var(--ink-3); }
 .btn.ghost { background: transparent; color: var(--ink-2); }
-.btn.ghost:hover:not(:disabled) { background: rgba(16, 36, 29, .07); color: var(--ink); }
+.btn.ghost:hover:not(:disabled) { background: rgba(8, 13, 11, .07); color: var(--ink); }
 .on-dark .btn.ghost, .dark .btn.ghost { color: var(--d-ink-2); }
 .on-dark .btn.ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-.btn.light { background: var(--cream-100); color: var(--forest-900); }
-.btn.light:hover { background: #fff; }
-.btn.outline-light { border-color: rgba(238, 243, 228, .4); color: var(--d-ink); background: transparent; }
-.btn.outline-light:hover { background: rgba(255, 255, 255, .09); border-color: rgba(238, 243, 228, .7); }
+.btn.light { background: #fff; color: var(--forest-900); }
+.btn.light:hover { background: var(--cream-200); }
+.btn.outline-light { border-color: rgba(255, 255, 255, .4); color: var(--d-ink); background: transparent; }
+.btn.outline-light:hover { background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .7); }
 .btn.danger { background: var(--bad); color: #fff; }
 .danger-text { color: var(--bad) !important; }
 .icon-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; background: transparent; color: inherit; border-radius: var(--r-sm); }
-.icon-btn:hover { background: rgba(16, 36, 29, .08); }
+.icon-btn:hover { background: rgba(8, 13, 11, .08); }
 .on-dark .icon-btn:hover, .ws-side .icon-btn:hover, .demo .icon-btn:hover { background: rgba(255, 255, 255, .1); }
 .link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--brand-ink); }
 .link:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -38,7 +36,7 @@
 .chip.on { background: var(--forest-800); border-color: var(--forest-800); color: #fff; }
 .chip.static { height: 24px; padding: 0 9px; font-size: 12.5px; background: var(--muted-bg); border-color: transparent; }
 .idchip, .addr { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 2px 6px; margin: -2px -6px; border-radius: 6px; color: inherit; font-size: 13px; }
-.idchip { font-family: var(--mono); color: var(--ink-3); } .idchip:hover, .addr:hover { background: rgba(16, 36, 29, .07); }
+.idchip { font-family: var(--mono); color: var(--ink-3); } .idchip:hover, .addr:hover { background: rgba(8, 13, 11, .07); }
 .idchip .i, .addr .i { width: 13px; height: 13px; opacity: .55; }
 .addr small { color: var(--ink-3); font-size: 12px; }
 .you { background: var(--lime-300); color: var(--forest-900); border-radius: 4px; padding: 1px 5px; font-weight: 600; }
@@ -49,7 +47,7 @@ label > input, label > select, label > textarea, .search input { margin-top: 6px
 input, select, textarea { width: 100%; background: #fff; border: 1px solid var(--line-strong); border-radius: var(--r-sm); padding: 10px 12px; min-height: 40px; font-weight: 400; transition: border-color var(--t-fast), box-shadow var(--t-fast); }
 textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
 input:hover, select:hover, textarea:hover { border-color: var(--ink-3); }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(29, 107, 76, .22); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(8, 127, 75, .22); }
 input::placeholder, textarea::placeholder { color: #86948b; }
 input:disabled { background: var(--sunken); color: var(--ink-3); }
 input[type=checkbox], input[type=radio] { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--forest-600); flex: none; }
@@ -84,7 +82,7 @@ details > summary .i { transition: transform var(--t); } details[open] > summary
 .notice.ok { background: var(--ok-bg); color: #143f26; } .notice.ok .i { color: var(--ok); }
 .notice.warn { background: var(--warn-bg); color: #523600; } .notice.warn .i { color: var(--warn); }
 .notice.bad { background: var(--bad-bg); color: #5f1a11; } .notice.bad .i { color: var(--bad); }
-.empty { text-align: center; padding: var(--s7) var(--s5); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: rgba(255, 254, 250, .5); }
+.empty { text-align: center; padding: var(--s7) var(--s5); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: rgba(255, 255, 255, .5); }
 .empty.small { padding: var(--s5); }
 .empty-mark { width: 40px; margin: 0 auto var(--s3); color: var(--cream-400); } .empty-mark .mark { width: 40px; height: auto; display: block; }
 .empty h3 { margin-bottom: 6px; } .empty p { color: var(--ink-3); max-width: 46ch; margin: 0 auto var(--s4); }
@@ -172,82 +170,14 @@ pre.code .add { background: rgba(120, 200, 110, .18); color: #bff0a8; } pre.code
 .agent-body > p { color: var(--ink-2); font-size: 14.5px; min-height: 2.9em; }
 .meta { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; font-size: 13px; margin: 0; } .meta > div { min-width: 0; } .meta dt { color: var(--ink-3); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; } .meta dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stats { display: flex; gap: 12px; font-size: 13px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); align-items: center; } .stats .i { width: 14px; height: 14px; color: #c58a00; vertical-align: -2px; }
-.cmp-pick { position: absolute; top: 8px; right: 10px; z-index: 2; margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 4px 9px; background: rgba(255, 254, 250, .94); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
+.cmp-pick { position: absolute; top: 8px; right: 10px; z-index: 2; margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 4px 9px; background: rgba(255, 255, 255, .94); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
 .glyph { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; font: 700 18px var(--font); color: var(--forest-900); flex: none; }
 .tint0 { background: #c5ee88; } .tint1 { background: #b9e3cf; } .tint2 { background: #e6d8a8; } .tint3 { background: #bdd9e6; } .tint4 { background: #d9c8ec; }
 .tray { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center; padding: 10px 14px; background: var(--forest-900); color: #fff; border-radius: 999px; box-shadow: var(--e3); max-width: calc(100vw - 24px); animation: rise .25s var(--ease); }
-.tray .btn.primary { background: var(--lime-400); color: var(--forest-900); } .tray .btn.ghost { color: #cfe0d5; } .tray-names { display: flex; gap: 8px; } .tray-names b::after { content: " ·"; opacity: .5; } .tray-names b:last-child::after { content: ""; }
+.tray .btn.ghost { color: #cfe0d5; } .tray-names { display: flex; gap: 8px; } .tray-names b::after { content: " ·"; opacity: .5; } .tray-names b:last-child::after { content: ""; }
 .dialog footer:empty { display: none; }
 .field-error { display: block; margin-top: 6px; color: var(--bad); font-size: 13px; font-weight: 500; }
 [aria-invalid="true"] { border-color: var(--bad) !important; box-shadow: 0 0 0 3px var(--bad-bg); }
-
-/* ---------- Home: Sample work motion ----------
-   Cards reveal once when the section scrolls into view, then each preview plays a short sequence and stops on a readable result.
-   Everything is gated by .sw-ready (added only when motion is allowed), so the static state is always the final state. */
-.sw .agent-card { transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease); }
-.sw .agent-card:hover, .sw .agent-card:focus-within { transform: translateY(-4px); box-shadow: 0 14px 30px -16px rgba(16, 36, 29, .3), 0 2px 6px rgba(16, 36, 29, .06); border-color: var(--forest-500); }
-.sw .agent-card:nth-child(1) { --t0: .55s; } .sw .agent-card:nth-child(2) { --t0: .65s; } .sw .agent-card:nth-child(3) { --t0: .75s; } .sw .agent-card:nth-child(4) { --t0: .85s; }
-
-.sw-ready:not(.in) .agent-card { opacity: 0; transform: translateY(12px); }
-.sw-ready.in .agent-card { animation: sw-rise .45s var(--ease) backwards; }
-.sw-ready.in .agent-card:nth-child(2) { animation-delay: .1s; } .sw-ready.in .agent-card:nth-child(3) { animation-delay: .2s; } .sw-ready.in .agent-card:nth-child(4) { animation-delay: .3s; }
-@keyframes sw-rise { from { opacity: 0; transform: translateY(12px); } }
-@keyframes sw-fade { from { opacity: 0; transform: translateY(5px); } }
-
-/* Relay: milestones appear one by one, each chip turns "done" and gets a check. */
-.sw .k-timeline li b::after { content: "\2713"; margin-left: 7px; color: var(--forest-500); font-weight: 700; }
-.sw-ready:not(.in) .k-timeline li { opacity: 0; }
-.sw-ready.in .k-timeline li { animation: sw-fade .4s var(--ease) backwards; }
-.sw-ready.in .k-timeline li:nth-child(1) { animation-delay: var(--t0); } .sw-ready.in .k-timeline li:nth-child(2) { animation-delay: calc(var(--t0) + .45s); } .sw-ready.in .k-timeline li:nth-child(3) { animation-delay: calc(var(--t0) + .9s); }
-.sw-ready.in .k-timeline .day { animation: sw-chip .5s ease backwards; }
-.sw-ready.in .k-timeline li:nth-child(1) .day { animation-delay: calc(var(--t0) + .2s); } .sw-ready.in .k-timeline li:nth-child(2) .day { animation-delay: calc(var(--t0) + .65s); } .sw-ready.in .k-timeline li:nth-child(3) .day { animation-delay: calc(var(--t0) + 1.1s); }
-.sw-ready.in .k-timeline li b::after { animation: sw-check .35s var(--ease) backwards; }
-.sw-ready.in .k-timeline li:nth-child(1) b::after { animation-delay: calc(var(--t0) + .4s); } .sw-ready.in .k-timeline li:nth-child(2) b::after { animation-delay: calc(var(--t0) + .85s); } .sw-ready.in .k-timeline li:nth-child(3) b::after { animation-delay: calc(var(--t0) + 1.3s); }
-@keyframes sw-chip { from { background: var(--sunken); color: var(--ink-3); } }
-@keyframes sw-check { from { opacity: 0; transform: scale(.5); } }
-
-/* Folio: the original is struck through, then the edit settles in below it. */
-.sw-ready:not(.in) .k-beforeafter .before, .sw-ready:not(.in) .k-beforeafter .after { opacity: 0; }
-.sw-ready.in .k-beforeafter .before { animation: sw-fade .4s var(--ease) backwards; animation-delay: var(--t0); }
-.sw-ready.in .k-beforeafter .before s { animation: sw-strike .5s ease backwards; animation-delay: calc(var(--t0) + .5s); }
-.sw-ready.in .k-beforeafter .after { animation: sw-fade .55s var(--ease) backwards; animation-delay: calc(var(--t0) + 1.1s); }
-@keyframes sw-strike { from { text-decoration-color: transparent; } }
-
-/* Prism: both bars fill, then the verdict appears. */
-.sw .k-compare .bar { transform-origin: left center; }
-.sw-ready:not(.in) .k-compare .bar { transform: scaleX(0); } .sw-ready:not(.in) .k-compare .verdict { opacity: 0; }
-.sw-ready.in .k-compare .bar { animation: sw-bar .85s var(--ease) backwards; animation-delay: var(--t0); }
-.sw-ready.in .k-compare .row:nth-child(2) .bar { animation-delay: calc(var(--t0) + .2s); }
-.sw-ready.in .k-compare .verdict { animation: sw-fade .5s var(--ease) backwards; animation-delay: calc(var(--t0) + 1.05s); }
-@keyframes sw-bar { from { transform: scaleX(0); } }
-
-/* Trace: the faulty line is flagged first, then the fix slides in. */
-.sw-ready:not(.in) .k-diff .del { background: transparent; color: inherit; } .sw-ready:not(.in) .k-diff .add { opacity: 0; }
-.sw-ready.in .k-diff .del { animation: sw-flag .6s ease backwards; animation-delay: var(--t0); }
-.sw-ready.in .k-diff .add { animation: sw-slide .5s var(--ease) backwards; animation-delay: calc(var(--t0) + .95s); }
-@keyframes sw-flag { from { background: transparent; color: #dcebd3; } }
-@keyframes sw-slide { from { opacity: 0; transform: translateX(-8px); } }
-
-/* Sample work cards: keep each result fully inside the preview window, so the animation always ends on something readable. */
-.sw .k-beforeafter.compact .ba { gap: 6px; } .sw .k-beforeafter.compact .ba > div { padding: 8px 11px; }
-.sw .k-beforeafter.compact .ba p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.4; margin: 2px 0 0; }
-.sw .k-compare.compact .cmp { gap: 9px; } .sw .k-compare.compact .verdict { margin-top: 10px; padding: 8px 11px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.4; }
-.sw .k-diff.compact pre.code code { display: flex; flex-direction: column; }
-.sw .agent-preview::after { height: 28px; }
-.sw .agent-preview { height: 226px; }
-.sw .k-compare.compact .verdict { -webkit-line-clamp: 3; }
-.sw .k-diff.compact pre.code { overflow: hidden; }
-.sw .k-diff.compact pre.code span { overflow: hidden; text-overflow: ellipsis; }
-.sw .k-compare.compact .verdict { padding-block: 0; border-block: 8px solid transparent; }
-
-/* Sample work: agent avatars with depth (soft gradient, inner highlight, hairline edge). Home only. */
-.sw .glyph { --g1: #d6f4a6; --g2: #b5e57a; position: relative; width: 42px; height: 42px; border-radius: 13px; overflow: hidden; font: 700 19px "Archivo", var(--font); letter-spacing: -.01em; color: var(--forest-900);
-  background: radial-gradient(120% 120% at 18% 8%, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, 0) 52%), linear-gradient(150deg, var(--g1), var(--g2));
-  box-shadow: inset 0 0 0 1px rgba(16, 36, 29, .13), inset 0 -6px 10px -6px rgba(16, 36, 29, .16), 0 3px 8px -3px rgba(16, 36, 29, .28);
-  transition: box-shadow .25s var(--ease), transform .25s var(--ease); }
-.sw .glyph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .34) 50%, transparent 62%); transform: translateX(-70%); transition: transform .6s var(--ease); pointer-events: none; }
-.sw .glyph.tint0 { --g1: #d6f4a6; --g2: #b5e57a; } .sw .glyph.tint1 { --g1: #cdeedd; --g2: #9fd6bc; } .sw .glyph.tint2 { --g1: #f1e5b8; --g2: #dcc888; } .sw .glyph.tint3 { --g1: #d0e5ef; --g2: #a3cadd; } .sw .glyph.tint4 { --g1: #e6d9f4; --g2: #c9b2e4; }
-.sw .agent-card:hover .glyph, .sw .agent-card:focus-within .glyph { box-shadow: inset 0 0 0 1px rgba(16, 36, 29, .18), inset 0 -6px 10px -6px rgba(16, 36, 29, .16), 0 0 0 3px rgba(47, 115, 82, .16), 0 5px 12px -4px rgba(16, 36, 29, .32); }
-.sw .agent-card:hover .glyph::after, .sw .agent-card:focus-within .glyph::after { transform: translateX(70%); }
-.sw .agent-head { gap: 12px; }
-@media (prefers-reduced-motion: reduce) { .sw .glyph::after { transition: none; } }
+.glyph.photo { overflow: hidden; background: var(--forest-800); } .glyph.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+pre.code code { display: flex; flex-direction: column; } pre.code span { min-height: 1.6em; }
+.mock-rows .badge { justify-self: start; }

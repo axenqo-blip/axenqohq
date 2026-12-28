@@ -20,7 +20,7 @@ export async function render({ root, route }) {
     ['Cost', x => priceLine(x)],
     ['Revisions', x => x.terms],
     ['Track record', x => statLine(x)],
-    ['Publisher', x => x.builtin ? 'Built-in specialist' : h`<a class="mono" href="${href('/publisher/' + x.publisher)}">${shortAddr(x.publisher)}</a>`],
+    ['Publisher', x => x.builtin ? 'AXENQO · AI persona' : h`<a class="mono" href="${href('/publisher/' + x.publisher)}">${shortAddr(x.publisher)}</a>`],
   ];
   mount(root, h`<div class="wrap section-top"><nav class="crumbs" aria-label="Breadcrumb"><a href="${href('/market')}">Marketplace</a>${icon('chev_r')}<span>Compare</span></nav>
     <header class="page-head"><div><p class="kicker">Compare</p><h1>${a.name} or ${b.name}?</h1><p class="sub">Output, scope and price side by side.</p></div></header>

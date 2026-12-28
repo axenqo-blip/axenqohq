@@ -31,7 +31,7 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border: 1px solid currentC
 .boot { padding: 80px 20px; text-align: center; color: var(--ink-3); }
 ::selection { background: var(--lime-400); color: var(--forest-900); }
 .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: currentColor; display: inline-block; animation: spin .7s linear infinite; vertical-align: -2px; }
-.spin.dark { border-color: rgba(16, 36, 29, .18); border-top-color: var(--brand); }
+.spin.dark { border-color: rgba(8, 13, 11, .18); border-top-color: var(--brand); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }

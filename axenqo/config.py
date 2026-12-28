@@ -55,6 +55,9 @@ SYSTEM_PROGRAM = "11111111111111111111111111111111"
 
 AI_DAILY_LIMIT = int(os.getenv("AXENQO_AI_DAILY_LIMIT", "20"))        # model calls per wallet per day
 AI_GLOBAL_DAILY_LIMIT = int(os.getenv("AXENQO_AI_GLOBAL_DAILY_LIMIT", "300"))
+CHAT_DAILY_LIMIT = int(os.getenv("AXENQO_CHAT_DAILY_LIMIT", "30"))    # persona replies per wallet per day, separate from task runs
+CHAT_GLOBAL_DAILY_LIMIT = int(os.getenv("AXENQO_CHAT_GLOBAL_DAILY_LIMIT", "300"))
+CHAT_MAX_TOKENS = 1200
 AI_TIMEOUT = 90
 AI_MAX_TOKENS = 3000
 

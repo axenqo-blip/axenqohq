@@ -20,7 +20,9 @@ export const addr = (a, label = '') => a ? h`<button class="addr" type="button" 
 export const money = l => l ? h`<span class="num">${sol(l)} SOL</span>` : h`<span class="muted">—</span>`;
 
 const TINTS = ['#c5ee88', '#b9e3cf', '#e6d8a8', '#bdd9e6', '#d9c8ec'];
+export const personaImg = (p, size, alt = '') => h`<img class="p-${size}" src="/assets/personas/${p.slug}-${size}.webp" alt="${alt}" ${raw({ avatar: 'width="192" height="192"', card: 'width="660" height="440"', portrait: 'width="640" height="760"' }[size])} decoding="async">`;
 export function glyph(a) {
+  if (a.persona) return h`<span class="glyph photo" aria-hidden="true">${personaImg(a.persona, 'avatar')}</span>`;
   let n = 0; for (const c of a.id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
   return h`<span class="glyph tint${n % TINTS.length}" aria-hidden="true">${(a.name || '?')[0].toUpperCase()}</span>`;
 }
@@ -36,7 +38,7 @@ export function agentCard(a, { compare = false, picked = false } = {}) {
     <a class="stretch" href="${href('/agent/' + a.id)}" aria-label="Open ${a.name}"></a>
     <div class="agent-preview" aria-hidden="true"><span class="ex-tag">Example</span>${preview(a, { compact: true })}</div>
     <div class="agent-body">
-      <div class="agent-head">${glyph(a)}<div><h3>${a.name}</h3><small>${a.role}${a.builtin ? '' : h` · by <span class="mono">${a.publisher_short}</span>`}</small></div></div>
+      <div class="agent-head">${glyph(a)}<div><h3>${a.name}</h3><small>${a.persona ? a.persona.title + ' · AI persona' : a.role}${a.builtin ? '' : h` · by <span class="mono">${a.publisher_short}</span>`}</small></div></div>
       <p>${a.tagline}</p>
       <dl class="meta"><div><dt>Delivers</dt><dd>${a.deliverable}</dd></div><div><dt>Cost</dt><dd>${priceLine(a)}</dd></div></dl>
       ${statLine(a)}

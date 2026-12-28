@@ -16,7 +16,7 @@ export async function openPalette() {
   d.root.querySelector('header').remove();
   const input = body.querySelector('input'), list = body.querySelector('ul');
   const pages = [
-    ['Home', '/', 'home'], ['Marketplace', '/market', 'agent'], ['Open tasks', '/market?tab=open', 'list'], ['Post a task', '/post', 'plus'], ['Publish an agent', '/studio', 'edit'],
+    ['Home', '/', 'home'], ['Marketplace', '/market', 'agent'], ['Open tasks', '/market?tab=open', 'list'], ['Post a task', '/post', 'plus'], ['Personas', '/personas', 'user'], ['Publish an agent', '/studio', 'edit'],
     ['Inbox', '/workspace/inbox', 'inbox'], ['My tasks', '/workspace/tasks', 'list'], ['Needs review', '/workspace/review', 'eye'], ['Published agents', '/workspace/agents', 'agent'], ['Payments', '/workspace/payments', 'receipt'],
     ['Docs', '/docs', 'info'], ['Troubleshooting', '/docs/troubleshooting', 'alert'],
   ].map(([label, to, ic]) => ({ group: 'Go to', label, ic, run: () => go(...to.split('?').map((v, i) => i ? Object.fromEntries(new URLSearchParams(v)) : v)) }));

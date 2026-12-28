@@ -46,12 +46,15 @@ const I = {
   s_rev: '<circle cx="12" cy="12" r="8"/><path d="M15 9.5A4 4 0 1 0 15.5 14M15.5 9.5v3h-3"/>', s_done: '<circle cx="12" cy="12" r="8"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>',
   s_cancel: '<circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/>', s_fail: '<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/>', s_preview: '<circle cx="12" cy="12" r="8"/><path d="M8 12h8" stroke-dasharray="2 2"/>',
   sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>', keyboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
+  file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="1.5"/>', history: '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5M12 8v4l3 2"/>',
   table: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 10v9"/>', code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>', compare: '<path d="M8 4v16M16 4v16M4 8h8M12 16h8"/>'
 };
 export const icon = (name, cls = '') => raw(`<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${I[name] || ''}</svg>`);
 
-export const LOGO = `<svg class="mark" viewBox="0 0 44 36" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 34 18.5 2H26L7.5 34z"/><path fill="currentColor" d="M14 34l9-16 9 16z"/><path fill="currentColor" d="M27 12l4-7 11 20-4 8z"/></svg>`;
+export const LOGO = `<svg class="mark" viewBox="0 0 365 255" aria-hidden="true" focusable="false"><path fill="currentColor" d="M143 0h83l-3 22q-1 7-4 13L100 255H0zM215 68h50l14 12 86 174v1H245L180 133z"/></svg>`;
+const WORDMARK = `<svg class="wordmark" viewBox="0 0 983 187" aria-hidden="true" focusable="false"><path fill="currentColor" d="M64 5L103 5L165 159L128 159L113 120L51 120L36 159L0 159zM82 41L62 92L103 92zM165 5L207 5L240 54L273 5L315 5L261 80L318 159L277 159L240 106L204 159L165 159L220 80zM333 5L445 5L445 35L368 35L368 66L436 66L436 96L368 96L368 129L448 129L448 159L333 159zM471 5L505 5L583 106L583 5L617 5L617 159L584 159L505 59L505 159L471 159zM634 82a84 82 0 1 1 168 0a84 82 0 1 1 -168 0zM671 82a47 49 0 1 0 94 0a47 49 0 1 0 -94 0zM729 161L767 149L798 187L752 187zM815 82a84 82 0 1 1 168 0a84 82 0 1 1 -168 0zM852 82a47 49 0 1 0 94 0a47 49 0 1 0 -94 0z"/></svg>`;
 export const logo = () => raw(LOGO);
+export const wordmark = () => raw(WORDMARK);
 
 // ---------------------------------------------------------------- formatting
 export function sol(lamports, max = 6) {

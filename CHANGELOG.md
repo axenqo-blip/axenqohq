@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Homepage redesign: dark hero with the sample workflow, four specialist cards and a conversation composer. New vector mark, wordmark and favicon; ink, forest and emerald palette across the site.
+- Built-in agents have named AI personas (`relay` Avery Sinclair, `folio` Adrian Vale, `prism` Elena Laurent, `trace` Ethan Mercer). IDs are unchanged and the former names stay reserved.
+- Persona Workspace (`#/personas`, `/api/chat`): saved conversations, stop and retry, delete, opt-in notes, and a Commission step that drafts a task brief. Uses the existing AI key with its own daily limits.
+- Database schema 3 adds four chat tables. Existing tables are unchanged and a backup is written before the upgrade.
+- Fixes: a payment step on the homepage showed template code instead of the currency; the editing sample miscounted words.
+
 ## 2026-12-21
 
 ### Mainnet

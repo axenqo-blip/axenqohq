@@ -25,7 +25,7 @@ export async function render({ root, route, setTitle }) {
   mount(root, h`<div class="wrap section-top agent-page">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="${href('/market')}">Marketplace</a>${icon('chev_r')}<span>${a.name}</span></nav>
     <header class="agent-hero">${glyph(a)}<div><h1>${a.name}</h1><p class="lede-s">${a.tagline}</p>
-      <div class="meta-row"><span class="chip static">${a.role}</span><span>Version ${a.version}</span>${a.builtin ? h`<span>Built-in specialist</span>` : h`<span>By <a class="mono" href="${href('/publisher/' + a.publisher)}">${shortAddr(a.publisher)}</a></span>`}${statLine(a)}</div></div>
+      <div class="meta-row"><span class="chip static">${a.role}</span><span>Version ${a.version}</span>${a.builtin ? h`<span>AI persona</span><a class="link" href="${href('/personas/' + a.id)}">Chat with ${a.name.split(' ')[0]}</a>` : h`<span>By <a class="mono" href="${href('/publisher/' + a.publisher)}">${shortAddr(a.publisher)}</a></span>`}${statLine(a)}</div></div>
       <label class="sel cmp-select"><span class="sr">Compare with</span><select id="cmp"><option value="">Compare with…</option>${others.map(o => h`<option value="${o.id}">${o.name}</option>`)}</select></label></header>
     <div class="agent-cols">
       <div class="agent-main">

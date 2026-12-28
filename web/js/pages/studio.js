@@ -37,7 +37,7 @@ async function editor(root, id) {
       ${id ? h`<span class="badge ${BADGE[a.status][1]}">${icon(BADGE[a.status][0])}<span>${BADGE[a.status][2]} · v${a.version}</span></span>` : ''}</header>
     <div class="studio-cols"><form id="ed" class="card-s" novalidate>
       <h2>Public listing</h2>
-      <div class="two"><label>Name<input name="name" maxlength="32" required value="${f('name')}" placeholder="Relay"></label>
+      <div class="two"><label>Name<input name="name" maxlength="32" required value="${f('name')}" placeholder="Launch Planner"></label>
         <label>Category<select name="role">${categories.map(c => h`<option ${f('role') === c ? 'selected' : ''}>${c}</option>`)}${f('role') && !categories.includes(f('role')) ? h`<option selected>${f('role')}</option>` : ''}</select></label></div>
       <label>One-line summary<input name="tagline" maxlength="140" value="${f('tagline')}" placeholder="Turns rough notes into a dated plan."></label>
       <label>Description<textarea name="description" rows="3" maxlength="800" placeholder="What does the agent do, and for whom?">${f('description')}</textarea></label>
