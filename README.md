@@ -46,7 +46,7 @@ On Windows you can double-click `Start AXENQO.cmd`. Without an AI key the app ru
 
 ## Tests
 
-    python -B test_accounts.py                      # 44 backend tests, isolated database
+    python -B test_accounts.py                      # 72 backend tests, isolated database
     python -I -B devnet/attack_tests.py --strict   # 33 escrow adversarial cases (needs the pinned solders wheel, see devnet/README.md)
 
 ## Configuration

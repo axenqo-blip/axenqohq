@@ -7,7 +7,7 @@ from contextlib import contextmanager, closing
 
 from . import config, catalog
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3   # 3 adds the persona chat tables; nothing existing changes
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
 SCHEMA = """
@@ -65,6 +65,21 @@ create table if not exists ratings(
 create table if not exists saved_views(
   id text primary key, owner text not null, name text not null, filters text not null, created integer not null);
 create table if not exists usage(day text not null, wallet text not null, kind text not null, n integer not null default 0, primary key(day,wallet,kind));
+create table if not exists conversations(
+  id text primary key, owner text not null, agent_id text not null, title text not null default '',
+  run_id text not null default '', run_started integer not null default 0, created integer not null, updated integer not null);
+create index if not exists conversations_owner on conversations(owner,updated);
+create table if not exists chat_messages(
+  id integer primary key autoincrement, conversation_id text not null references conversations(id),
+  role text not null check(role in ('user','assistant')), content text not null,
+  status text not null check(status in ('pending','done','failed','cancelled')), error text not null default '',
+  truncated integer not null default 0, request_key text, created integer not null);
+create unique index if not exists chat_request on chat_messages(conversation_id,request_key) where request_key is not null;
+create index if not exists chat_conversation on chat_messages(conversation_id);
+create table if not exists persona_memory(owner text not null, agent_id text not null, enabled integer not null default 0, updated integer not null, primary key(owner,agent_id));
+create table if not exists persona_notes(
+  id integer primary key autoincrement, owner text not null, agent_id text not null, content text not null, created integer not null, updated integer not null);
+create index if not exists persona_notes_owner on persona_notes(owner,agent_id);
 """
 
 
@@ -146,6 +161,9 @@ def init():
         for row in conn.execute("select id from tasks where ai_running=1").fetchall():
             conn.execute("update tasks set ai_running=0,status='failed',error='The server restarted while this task was running. Run it again.',updated=? where id=?", (now(), row["id"]))
             event(conn, row["id"], "system", "system", "failed", "Interrupted by a server restart.")
+        # The same for a persona reply: nothing is sent again, the user decides whether to retry.
+        conn.execute("update chat_messages set status='failed',error='The reply was interrupted. Try again.' where status='pending'")
+        conn.execute("update conversations set run_id='' where run_id!=''")
         # A refund closes the job. Tasks refunded before that rule existed are closed the same way, once.
         for row in conn.execute("select id from tasks where payment_status='refunded' and ai_running=0 and status in ('awaiting_funding','in_progress','revision_requested','ready_for_review','failed')").fetchall():
             conn.execute("update tasks set status='cancelled',updated=? where id=?", (now(), row["id"]))

@@ -10,11 +10,11 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 import accounts
-from . import ai, config, db, payments, service
+from . import ai, chat, config, db, payments, service
 from .util import ApiError, LIMITER
 
 STATIC_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-                ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".mp4": "video/mp4", ".jpg": "image/jpeg"}
+                ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".mp4": "video/mp4", ".jpg": "image/jpeg", ".webp": "image/webp"}
 _CSP_BASE = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
        "connect-src 'self'{extra}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
@@ -300,6 +300,83 @@ def r_task_payment_refresh(h, w, q, p, m):
         raise ApiError(429, "Too many status checks. Wait a moment.")
     payments.refresh_task(m[0])
     return dict(ok=True)
+
+
+# ------------------------------------------------------------------ persona chat (always signed in, always owner-scoped)
+
+CONVERSATION = r"/api/chat/conversations/(c-[0-9a-z]{20})"
+MEMORY = r"/api/chat/memory/([a-z]+)"
+
+
+@route("GET", "/api/chat")
+def r_chat(h, w, q, p, m):
+    with db.read() as c:
+        return chat.overview(c, w)
+
+
+@route("POST", "/api/chat/conversations")
+def r_chat_create(h, w, q, p, m):
+    with db.tx() as c:
+        return dict(id=chat.create(c, w, p))
+
+
+@route("GET", CONVERSATION)
+def r_chat_view(h, w, q, p, m):
+    with db.read() as c:
+        return chat.view(c, w, m[0])
+
+
+@route("DELETE", CONVERSATION)
+def r_chat_delete(h, w, q, p, m):
+    with db.tx() as c:
+        chat.delete(c, w, m[0])
+    return dict(ok=True)
+
+
+@route("POST", CONVERSATION + "/messages")
+def r_chat_send(h, w, q, p, m):
+    return chat.send(w, m[0], p)
+
+
+@route("POST", CONVERSATION + "/retry")
+def r_chat_retry(h, w, q, p, m):
+    return chat.retry(w, m[0])
+
+
+@route("POST", CONVERSATION + "/cancel")
+def r_chat_cancel(h, w, q, p, m):
+    with db.tx() as c:
+        return chat.cancel(c, w, m[0], p)
+
+
+@route("GET", MEMORY)
+def r_memory(h, w, q, p, m):
+    with db.read() as c:
+        return chat.memory(c, w, m[0])
+
+
+@route("PUT", MEMORY)
+def r_memory_set(h, w, q, p, m):
+    with db.tx() as c:
+        return chat.set_memory(c, w, m[0], p)
+
+
+@route("POST", MEMORY + "/notes")
+def r_note_add(h, w, q, p, m):
+    with db.tx() as c:
+        return chat.save_note(c, w, m[0], p)
+
+
+@route("PUT", MEMORY + r"/notes/(\d{1,15})")
+def r_note_edit(h, w, q, p, m):
+    with db.tx() as c:
+        return chat.save_note(c, w, m[0], p, int(m[1]))
+
+
+@route("DELETE", MEMORY + r"/notes/(\d{1,15})")
+def r_note_delete(h, w, q, p, m):
+    with db.tx() as c:
+        return chat.delete_note(c, w, m[0], int(m[1]))
 
 
 # ------------------------------------------------------------------ handler

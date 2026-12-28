@@ -5,7 +5,7 @@ import re
 from datetime import date
 
 import accounts
-from . import ai, catalog, config, db, payments
+from . import ai, catalog, config, db, payments, personas
 from .util import ApiError, bad, text, clean_model_text
 
 CATEGORIES = ["Strategy", "Editorial", "Analysis", "Engineering", "Operations", "Research", "Other"]
@@ -57,7 +57,7 @@ def public_agent(c, a, detail=True):
                price_lamports=a["price_lamports"], network="devnet" if a["price_lamports"] else "", builtin=bool(a["builtin"]),
                publisher=a["owner"], publisher_short=short(a["owner"]), version=a["version"], updated=a["updated"],
                example=example or {"kind": "text"}, example_input=a["example_input"], example_output=a["example_output"],
-               stats=agent_stats(c, a["id"]), status=a["status"])
+               stats=agent_stats(c, a["id"]), status=a["status"], persona=personas.public(a["id"]) if a["builtin"] else None)
     if detail:
         out.update(description=a["description"], limits=a["limits"], terms=a["terms"])
     return out
@@ -134,7 +134,7 @@ def studio_publish(c, wallet, agent_id, p):
         raise ApiError(404, "Agent not found.")
     _agent_fields(a | {})  # all public fields must be present and valid
     clash = one(c, "select id from agents where lower(name)=lower(?) and id!=? and (builtin=1 or status='published')", a["name"], agent_id)
-    if clash:
+    if clash or a["name"].strip().lower() in personas.FORMER_NAMES:
         raise bad("Another published agent already uses this name. Choose a different one.")
     if p.get("confirm") is not True:
         raise bad("Confirm that you have reviewed the public preview.")

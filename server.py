@@ -25,8 +25,12 @@ def startup_checks():
     return [p for p in found if config.MAINNET or "could not be reached" not in p]
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128     # the default of 5 refuses connections when a few browsers load a page at once
+
+
 def make_server(port=None):
-    return ThreadingHTTPServer((config.HOST, config.PORT if port is None else port), Handler)
+    return Server((config.HOST, config.PORT if port is None else port), Handler)
 
 
 if __name__ == "__main__":
