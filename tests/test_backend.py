@@ -4,6 +4,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -522,6 +523,25 @@ class Escrow(unittest.TestCase):
         s, t = e.post("buyer", "/api/tasks", dict(agent="relay", brief="Plan the launch for me please.", fund=True))
         self.assertEqual(e.get("buyer", f"/api/tasks/{t['id']}")[1]["escrow"], False)  # built-in agents have no recipient
         self.assertEqual(e.post("buyer", f"/api/tasks/{t['id']}/payments", dict(kind="fund", signature="x" * 88))[0], 409)
+
+    def test_network_label_follows_the_server_and_old_snapshots_read_correctly(self):
+        e, body = self.env, dict(agent=self.agent, brief="Plan a launch for the spring.", fund=True)
+        old = e.post("buyer", "/api/tasks", body)[1]["id"]
+        self.assertEqual(e.get("", f"/api/catalog/{self.agent}")[1]["network"], "devnet")
+        self.assertEqual(e.get("buyer", f"/api/tasks/{old}")[1]["terms"]["network"], "devnet")
+        with mock.patch.object(config, "NETWORK", "mainnet"):
+            new = e.post("buyer", "/api/tasks", body)[1]["id"]
+            draft = e.post("buyer", "/api/tasks", dict(kind="open", title="Launch plan", summary="A dated plan for our spring launch.",
+                                                       brief="Plan a launch for the spring.", deliverable="A dated plan", fund=True))[1]["id"]
+            free = e.post("buyer", "/api/tasks", dict(agent="relay", brief="Plan a launch for the spring."))[1]["id"]
+            agents = {a["id"]: a["network"] for a in e.get("", "/api/catalog")[1]["agents"]}
+            self.assertEqual((agents[self.agent], agents["relay"]), ("mainnet", ""))
+            for tid in (old, new, draft):
+                self.assertEqual(e.get("buyer", f"/api/tasks/{tid}")[1]["terms"]["network"], "mainnet")
+            self.assertEqual(e.get("buyer", f"/api/tasks/{free}")[1]["terms"]["network"], "")
+        with db.read() as c:
+            stored = {r["id"]: json.loads(r["terms_snapshot"])["network"] for r in c.execute("select id,terms_snapshot from tasks")}
+        self.assertEqual((stored[new], stored[draft], stored[free]), ("mainnet", "mainnet", ""))
 
 
 class NetworkSafety(unittest.TestCase):
